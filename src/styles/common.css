@@ -23,6 +23,12 @@ h1,h2,h3,p{margin:0}button:focus-visible,a:focus-visible{outline:2px solid var(-
 .count-pill{padding:4px 8px;border-radius:6px;font-size:12px;background:var(--color-primary-weak);color:var(--color-primary-strong)}
 .loading-screen{height:100svh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:22px}.loading-screen p{color:var(--color-text-2)}
 
+/* Keep vertical and touch scrolling available while hiding scrollbar chrome. */
+*{scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+html,body{overflow-x:hidden}
+.orbit-tabs button{font-size:13px;line-height:1.3;font-weight:600}
+
 /* Shared tile and control treatments across the whole workspace. */
 .tile {box-shadow: var(--shadow-sm);}
 .btn {border-radius: var(--radius-pill);}
