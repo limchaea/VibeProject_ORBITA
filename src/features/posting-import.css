@@ -1,0 +1,71 @@
+.posting-link-panel {
+  display: grid; gap: 10px; padding: 15px; background: var(--tile-tint-1);
+  border-radius: var(--radius-md); min-width: 0;
+}
+.posting-link-heading, .scrap-step, .scrap-foot { display: flex; align-items: center; gap: 7px; }
+.posting-link-heading { color: var(--color-primary-strong); }
+.posting-link-heading h3, .scrap-step h3 { margin: 0; font-size: 15px; }
+.posting-link-panel > p, .scrap-lead, .scrap-help { font-size: 13px; color: var(--color-text-2); line-height: 1.6; }
+.posting-link-panel .field { gap: 5px; }
+.posting-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.posting-actions:empty, .posting-link-panel > [role='status']:empty { display: none; }
+.posting-actions button, .posting-source button {
+  margin-left: auto; color: var(--color-primary-strong); font-size: 12px; font-weight: 600; min-height: 30px;
+}
+.posting-note { display: flex; align-items: flex-start; gap: 7px; font-size: 12px; color: var(--color-text-2); line-height: 1.6; }
+.posting-note svg { flex-shrink: 0; margin-top: 2px; }
+.posting-source { color: var(--color-text-2); font-size: 12px; }
+.posting-source summary { cursor: pointer; padding: 5px 0; font-weight: 600; }
+.posting-source dl { display: grid; gap: 6px; margin: 7px 0 0; }
+.posting-source dl div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 8px; }
+.posting-source dt { color: var(--color-muted); min-width: 4em; }
+.posting-source dd { flex: 1 1 95px; margin: 0; overflow-wrap: anywhere; }
+.scrap-entry {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: var(--tile-tint-1);
+  padding: 18px 20px; border-radius: var(--radius-lg); margin: 0 0 18px;
+}
+.scrap-entry-icon {
+  display: grid; place-items: center; height: 39px; width: 39px; flex-shrink: 0;
+  background: var(--color-surface); color: var(--color-primary-strong); border-radius: var(--radius-md);
+}
+.scrap-entry h2 { font-size: 16px; font-weight: 800; }
+.scrap-entry p { margin-top: 3px; font-size: 12px; color: var(--color-text-2); }
+.scrap-entry > div { flex: 1 1 210px; }
+.scrap-entry .btn { color: var(--color-primary-strong); }
+.scrap-dialog { display: grid; gap: 13px; }
+.scrap-step { padding-top: 4px; }
+.scrap-step .eyebrow { color: var(--color-primary-strong); }
+.scrap-results { display: grid; gap: 8px; }
+.scrap-result {
+  display: flex; align-items: flex-start; gap: 9px; padding: 11px 12px;
+  background: var(--color-surface-2); border-radius: var(--radius-sm); cursor: pointer;
+}
+.scrap-result input { flex-shrink: 0; accent-color: var(--color-primary); margin-top: 4px; }
+.scrap-result span { min-width: 0; }
+.scrap-result strong { display: block; font-size: 13px; overflow-wrap: anywhere; }
+.scrap-result small, .scrap-result em { display: block; margin-top: 3px; font-size: 12px; line-height: 1.5; color: var(--color-text-2); }
+.scrap-result .scrap-origin { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--color-muted); font-size: 11px; }
+.scrap-result em { font-style: normal; color: var(--color-primary-strong); }
+.scrap-foot { align-items: flex-start; color: var(--color-muted); font-size: 11px; line-height: 1.5; }
+.scrap-foot svg { flex-shrink: 0; margin-top: 2px; }
+.scrap-dialog [role='alert']:empty { display: none; }
+@media (max-width: 640px) {
+  .scrap-entry { padding: 14px; gap: 10px; }
+  .scrap-entry .btn { margin-left: auto; }
+  .posting-link-panel { padding: 12px; }
+}
+
+.scrap-entry {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: color-mix(in srgb,var(--chart-2) 70%,var(--color-bg));
+  border-radius: var(--radius-md);
+}
+.scrap-entry::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  width: 12rem; height: 12rem; right: 6%; top: -35%; border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 12px,
+    color-mix(in srgb,var(--color-primary) 13%,transparent) 12px 13px);
+}
+.scrap-entry-icon {background: var(--color-bg);}
+.scrap-entry .btn {background: var(--color-primary); color: var(--color-primary-fg); border-color: transparent;}
+.scrap-entry .btn:hover {background: var(--color-primary-strong);}

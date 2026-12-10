@@ -1,0 +1,52 @@
+.portfolio-panel { display: grid; gap: 14px; min-width: 0; }
+.portfolio-notice { margin-top: 10px; }
+.portfolio-header {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px;
+  min-width: 0; padding: clamp(16px, 2.5vw, 28px); border-radius: var(--radius-md);
+  background: linear-gradient(110deg, var(--tile-tint-1), var(--tile-tint-2)); color: var(--tile-dark);
+}
+.portfolio-header-icon, .portfolio-card-icon {
+  display: grid; place-items: center; flex: none; width: 46px; height: 46px;
+  border-radius: 12px; color: var(--color-primary-strong); background: var(--color-surface);
+}
+.portfolio-kicker { font: 600 10px/1.5 var(--font-mono); letter-spacing: .09em; color: var(--color-primary-strong); }
+.portfolio-header h2 { font-size: clamp(20px, 2.3vw, 27px); line-height: 1.35; margin: 2px 0 4px; }
+.portfolio-header p, .portfolio-privacy p, .portfolio-state { font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
+.portfolio-privacy { display: flex; align-items: flex-start; gap: 8px; color: var(--color-text-2); }
+.portfolio-privacy > svg { flex: none; color: var(--color-primary-strong); margin-top: 2px; }
+.portfolio-list, .portfolio-compact-list { list-style: none; padding: 0; margin: 0; }
+.portfolio-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(235px, 100%), 1fr)); gap: 12px; }
+.portfolio-card {
+  display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 15px; border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); background: var(--color-surface); box-shadow: var(--shadow-sm);
+}
+.portfolio-card-top, .portfolio-card-meta span { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.portfolio-card-icon { width: 35px; height: 35px; border-radius: 8px; background: var(--color-primary-weak); }
+.portfolio-card-name { min-width: 0; overflow-wrap: anywhere; }
+.portfolio-card-name h3 { font-size: 16px; line-height: 1.4; }
+.portfolio-card-name p { margin-top: 2px; font: 400 11px/1.5 var(--font-mono); color: var(--color-muted); }
+.portfolio-card-meta, .portfolio-card-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.portfolio-card-meta { font-size: 11px; color: var(--color-text-2); overflow-wrap: anywhere; }
+.portfolio-card-meta span { gap: 5px; }
+.portfolio-card-meta svg { flex: none; color: var(--color-primary-strong); }
+.portfolio-card-meta time { color: var(--color-muted); }
+.portfolio-card-actions { margin-top: auto; border-top: 1px solid var(--color-border); padding-top: 8px; }
+.portfolio-card-actions .btn { min-height: 40px; padding: 7px 10px; }
+.portfolio-card-actions .rf-link { display: inline-flex; align-items: center; min-height: 40px; }
+.portfolio-card-actions .rf-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.portfolio-state { color: var(--color-text-2); }
+.portfolio-load-error { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.portfolio-embedded { min-width: 0; border-radius: var(--radius-md); padding: 12px; background: var(--color-surface-2); }
+.portfolio-embedded h3 { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; font-size: 13px; }
+.portfolio-embedded h3 svg { flex: none; color: var(--color-primary-strong); }
+.portfolio-embedded .portfolio-state { font-size: 12px; margin-top: 5px; }
+.portfolio-compact-list li + li { border-top: 1px solid var(--color-border); }
+.portfolio-compact-list .rf-link { display: inline-block; max-width: 100%; padding: 6px 0; white-space: normal; overflow-wrap: anywhere; }
+.portfolio-compact-list .rf-link svg { vertical-align: middle; margin-inline-start: 4px; }
+.portfolio-optional { color: var(--color-muted); font-weight: 400; }
+@media (max-width: 560px) {
+  .portfolio-header { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; }
+  .portfolio-header-icon { width: 36px; height: 36px; border-radius: 9px; }
+  .portfolio-header-icon svg { width: 19px; }
+  .portfolio-header > .btn { grid-column: 1 / -1; justify-self: start; }
+}

@@ -1,0 +1,48 @@
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../assets/fonts/jetbrains-mono-latin-wght.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2000-206F, U+2190-2199, U+2212;
+}
+:root:root:root {
+  --font-sans: 'JetBrains Mono', 'Pretendard', sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: 'JetBrains Mono', 'Pretendard', monospace;
+  --tile-dark: #0F1B2D;
+  --color-primary: #3A5FCD;
+  --chart-2: #719BF0;
+  --color-accent: #B39DFF;
+  --color-bg: #F2F4F8;
+  --color-muted: #6B768C;
+  --color-text: #1E232E;
+  --color-surface: #fff;
+  --color-surface-2: color-mix(in srgb,var(--color-bg) 75%,white);
+  --color-text-2: color-mix(in srgb,var(--color-muted) 62%,var(--color-text));
+  --color-border: color-mix(in srgb,var(--color-muted) 13%,white);
+  --color-border-strong: color-mix(in srgb,var(--color-muted) 48%,white);
+  --color-primary-strong: color-mix(in srgb,var(--color-primary) 83%,var(--tile-dark));
+  --color-primary-weak: color-mix(in srgb,var(--chart-2) 15%,white);
+  --color-primary-fg: #fff;
+  --color-accent-fg: var(--tile-dark);
+  --color-info: var(--color-primary);
+  --color-success: #347765;
+  --color-warning: #916321;
+  --color-danger: #a54c57;
+  --focus-ring: var(--color-primary);
+  --chart-1: var(--color-primary);
+  --chart-3: var(--color-accent);
+  --chart-4: color-mix(in srgb,var(--color-primary) 46%,var(--color-accent));
+  --chart-5: var(--tile-dark);
+  --tile-dark-fg: #fff;
+  --tile-tint-1: color-mix(in srgb,var(--chart-2) 17%,white);
+  --tile-tint-2: color-mix(in srgb,var(--color-accent) 18%,white);
+  --gradient-hero: linear-gradient(112deg,#dde7ff 0%,#c5d6ff 51%,#c2b9fb 100%);
+  --gradient-hero-fg: var(--tile-dark);
+  --glass-bg: var(--color-surface);
+  --glass-border: var(--color-border);
+  --shadow-sm: 0 1px 3px rgb(15 27 45 / 2%),0 0 0 1px rgb(15 27 45 / 5%);
+  --shadow-md: 0 3px 9px rgb(15 27 45 / 6%);
+  --shadow-lg: 0 12px 36px rgb(15 27 45 / 12%);
+}

@@ -1,0 +1,60 @@
+import {useEffect,useState} from 'react'
+import {Address,Editor,Page,Navigate} from './lib/types'
+import {Schedule,schedules,today,shortDate} from './lib/dates'
+import {useWorkspace} from './lib/store'
+import {Sidebar,Topbar,QuickAdd} from './components/Shell'
+import {Brand,Icon} from './components/Icon'
+import {Dashboard} from './components/Dashboard'
+import {Calendar} from './components/Calendar'
+import {Todos} from './components/Todos'
+import {EntryEditor} from './components/EntryEditor'
+import {ExtraRecords} from './components/ExtraRecords'
+import {Settings} from './components/Settings'
+import {Modal} from './components/Modal'
+import CareerPage from './features/CareerPage'
+import ApplicationsPage from './features/ApplicationsPage'
+import './index.css'
+import {APP_NAME} from './lib/brand'
+import {NotesPage} from './components/NotesPage'
+const labels:Record<Page,string>={home:'홈 대시보드',todos:'나의 할 일',calendar:'캘린더',notes:'개인 메모',career:'나의 커리어',applications:'지원 보드',strength:'핵심 강점',activity:'활동 기록',settings:'워크스페이스 설정'}
+function readAddress():Address{
+ try{const [page,tab]=decodeURIComponent(location.hash.slice(1)).split('/');return {page:Object.prototype.hasOwnProperty.call(labels,page)?page as Page:'home',tab}}
+ catch{return {page:'home'}}
+}
+export default function App(){
+ const {workspace,save,remove,updateProfile,reload,error,setError}=useWorkspace()
+ const [address,setAddress]=useState<Address>(readAddress),[mobile,setMobile]=useState(false)
+ const [editor,setEditor]=useState<Editor>(null),[agenda,setAgenda]=useState(false)
+ const navigate:Navigate=(page,options={})=>{
+  const a={page,...options};setAddress(a);setMobile(false);setAgenda(false);setEditor(null)
+  history.pushState(a,'',`#${page}${a.tab?'/'+encodeURIComponent(a.tab):''}`);window.scrollTo(0,0)
+ }
+ useEffect(()=>{const fn=()=>{setAddress(readAddress());setEditor(null);setAgenda(false);setMobile(false)}
+  window.addEventListener('popstate',fn);return()=>window.removeEventListener('popstate',fn)
+ },[])
+ useEffect(()=>{document.title=`${labels[address.page]} · ${APP_NAME}`},[address.page])
+ useEffect(()=>{if(!mobile)return;const fn=(e:KeyboardEvent)=>{if(e.key==='Escape')setMobile(false)};document.addEventListener('keydown',fn);return()=>document.removeEventListener('keydown',fn)},[mobile])
+ if(!workspace)return <div className="loading-screen"><Brand/>{error?<><p role="alert">{error}</p><button className="btn primary" onClick={()=>{setError('');reload().catch(e=>setError(e.message))}}>다시 불러오기</button></>:<p>나의 워크스페이스를 불러오고 있어요…</p>}</div>
+ const data={...workspace,save,remove,updateProfile}
+ const onSchedule=(s:Schedule)=>{setAgenda(false);if(s.item.kind==='application')navigate('applications',{id:s.item.id});else setEditor({kind:s.item.kind==='todo'?'todo':'event',item:s.item})}
+ const quick=<QuickAdd onPick={kind=>{if(kind==='todo'||kind==='event')setEditor({kind});else if(kind==='experience')navigate('career',{tab:'경험 보관함',create:true});else navigate('applications',{create:true})}}/>
+ const upcoming=schedules(workspace.records).filter(x=>x.date>=today())
+ const key=address.page+(address.tab||'')+(address.id||'')+(address.create?'create':'')
+ return <div className="app-shell"><a className="skip-main" href="#main-content">본문으로 이동</a>
+ <Sidebar {...workspace} address={address} navigate={navigate} mobile={mobile} close={()=>setMobile(false)}/>
+ <div className="workspace-main"><Topbar address={address} label={address.tab||labels[address.page]} openMenu={()=>setMobile(true)} onAgenda={()=>setAgenda(true)} onCalendar={()=>navigate('calendar')}/>
+ <main id="main-content" className="workspace-content" key={key}>
+ {address.page==='home'&&<Dashboard {...data} navigate={navigate} setEditor={setEditor} onSchedule={onSchedule} quick={quick}/>}
+ {address.page==='todos'&&<Todos {...data} full edit={item=>setEditor({kind:'todo',item})} open={()=>navigate('todos')}/>}
+ {address.page==='calendar'&&<Calendar full events={schedules(workspace.records)} add={date=>setEditor({kind:'event',date})} onEdit={onSchedule}/>}
+ {address.page==='career'&&<CareerPage {...data} initialTab={address.tab} initialId={address.id} create={address.create} onTabChange={tab=>navigate('career',{tab})}/>}
+ {address.page==='applications'&&<ApplicationsPage {...data} refresh={reload} initialTab={address.tab} initialId={address.id} create={address.create}/>}
+ {(address.page==='activity'||address.page==='strength')&&<ExtraRecords {...data} kind={address.page}/>}
+ {address.page==='notes'&&<NotesPage key={workspace.workspaceId}/>}
+ {address.page==='settings'&&<Settings profile={workspace.profile} navigate={navigate} refresh={reload}/>}</main></div>
+ {editor&&<EntryEditor editor={editor} {...data} onClose={()=>setEditor(null)}/>}
+ {agenda&&<Modal title="예정 일정 알림" onClose={()=>setAgenda(false)}><p className="muted">워크스페이스에 등록된 가까운 일정이에요. 자동 발송 알림은 연결되어 있지 않아요.</p>
+ <div className="agenda-list">{upcoming.slice(0,6).map(e=><button className="day-event" key={e.key} onClick={()=>onSchedule(e)}><span className="badge blue">{e.category}</span><span>{e.title}<small>{shortDate(e.date)} {e.time}</small></span><Icon name="right" size={14}/></button>)}{!upcoming.length&&<p className="muted">예정된 일정이 없어요.</p>}</div>
+ <button className="btn" onClick={()=>navigate('calendar')}>캘린더 열기<Icon name="arrow" size={14}/></button></Modal>}
+ </div>
+}
