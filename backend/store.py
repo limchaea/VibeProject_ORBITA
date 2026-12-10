@@ -1,8 +1,11 @@
 import sqlite3
+import os
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-DB_PATH = '/workspace/data/app.db'
+_PROJECT_DATA_DIR = Path(__file__).resolve().parents[1] / 'data'
+_DEFAULT_DATA_DIR = _PROJECT_DATA_DIR if os.name == 'nt' else Path('/workspace/data')
+DB_PATH = os.getenv('ORBITA_DB_PATH', str(_DEFAULT_DATA_DIR / 'app.db'))
 def utc():
     return datetime.now(timezone.utc).isoformat(timespec='seconds')
 @contextmanager

@@ -41,7 +41,7 @@ export default function ApplicationsPage({ records, profile, save, remove, initi
   const [notice, setNotice] = useState('')
   const [jumpPending, setJumpPending] = useState(false)
   const applications = records.filter(record => record.kind === 'application')
-  const analysisView = initialTab === '관심 공고 분석'
+  const analysisView = initialTab === '관심 공고 분석' || initialTab === 'Job Fit'
   const fitFor = (r:RecordItem) => analyzeFit(fitData(r), profile, records)
   const match = applications.find(record => record.id === initialId)
   useFeatureEntry({ initialTab, initialId, create, match, onMissing: () => setJumpPending(true), onOpen: record => {
@@ -62,7 +62,7 @@ export default function ApplicationsPage({ records, profile, save, remove, initi
     { title: '최종 합격', count: applications.filter(item => getStage(item.data.stage) === '최종 합격').length, detail: '현재 단계 기준', icon: 'check', tone: 'green' },
   ]
   return <section className="rf-page rf-applications">
-    <FeatureHeader label={analysisView ? 'JOB FIT' : 'APPLICATIONS'} title={analysisView ? '관심 공고 분석' : '지원 관리'}
+    <FeatureHeader label={analysisView ? 'JOB FIT' : 'APPLICATIONS'} title={analysisView ? 'Job Fit' : 'Applications'}
       description={analysisView ? '내 경험과 역량을 기준으로, 지원할 기회를 살펴보세요.' : '관심 공고부터 최종 결과까지, 지원 여정과 일정을 한곳에서 관리하세요.'}
       action={<FeatureButton primary icon="plus" onClick={() => analysisView ? setScrap(true) : setEditor({})}>{analysisView ? '스크랩 가져오기' : '지원 건 추가'}</FeatureButton>} />
     {analysisView ? <FitCollection profile={profile} records={records} refresh={refresh} onOpen={record=>setEditor({record})} onImport={()=>setScrap(true)}/> : <><div className="rf-stats" aria-label="지원 현황">{metrics.map(metric => <div className="rf-stat" key={metric.title}>
@@ -115,6 +115,6 @@ export default function ApplicationsPage({ records, profile, save, remove, initi
     {scrap && <ScrapImport records={records} profile={profile} existing={applications.map(item => text(item.data.url)).filter(Boolean)} refresh={refresh}
       onClose={() => setScrap(false)} onSaved={message => { setScrap(false); setNotice(message); clearFilters() }}/>}
     {editor && <ApplicationEditor key={editor.record?.id ?? `new-${editor.stage || ''}`} record={editor.record} initialStage={editor.stage}
-      roles={profile.roles} records={records} save={save} remove={remove} onClose={() => setEditor(null)} onNotice={setNotice} />}
+      roles={profile.roles} education={profile.education} career={profile.career} records={records} save={save} remove={remove} onClose={() => setEditor(null)} onNotice={setNotice} />}
   </section>
 }

@@ -1,8 +1,11 @@
 import os
 import sqlite3
+from pathlib import Path
 from fastapi import FastAPI
 from pydantic import BaseModel
-DB_PATH = "/workspace/data/app.db"
+_PROJECT_DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+_DEFAULT_DATA_DIR = _PROJECT_DATA_DIR if os.name == "nt" else Path("/workspace/data")
+DB_PATH = os.getenv("ORBITA_DB_PATH", str(_DEFAULT_DATA_DIR / "app.db"))
 def get_db():
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     conn = sqlite3.connect(DB_PATH)
@@ -40,6 +43,8 @@ app.include_router(notes_routes)
 app.include_router(portfolio_routes)
 from backend.fit_source import router as fit_source_routes
 app.include_router(fit_source_routes)
+from backend.groq_analysis import router as groq_analysis_routes
+app.include_router(groq_analysis_routes)
 @app.middleware('http')
 async def private_api(request: Request, call_next):
     if request.method not in ('GET', 'HEAD', 'OPTIONS'):

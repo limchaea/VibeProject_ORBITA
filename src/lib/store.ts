@@ -11,7 +11,8 @@ import {
 import { firebaseAuth, firestore, requireFirebase } from './firebase'
 import { deleteRecord, getWorkspace, listRecords, saveProfile, saveRecord, toIso } from './firebase-data'
 import { readPosting } from './posting-client'
-import { FitSource, Profile, RecordInput, RecordItem, Workspace } from './types'
+import { api } from './api'
+import { FitSource, JobAnalysis, Profile, RecordInput, RecordItem, Workspace } from './types'
 
 const EMPTY_PROFILE: Profile = {
   name: '', roles: [], purpose: '취업 준비', education: '', career: '',
@@ -138,6 +139,44 @@ export async function request<T = unknown>(path: string, method = 'GET', body?: 
 
   if (!firebaseAuth?.currentUser || !firestore) return demoRequest<T>(path, method, body, key)
   const { db, user } = await authed()
+
+  const analysisMatch = path.match(/^applications\/(\d+)\/ai-analysis$/)
+  if (analysisMatch) {
+    const recordId = Number(analysisMatch[1])
+    const historyRef = collection(db, 'users', user.uid, 'jobFitAnalyses')
+    if (method === 'GET') {
+      const rows = await getDocs(query(historyRef, where('recordId', '==', recordId)))
+      return rows.docs.map(row => ({ id: row.id, ...row.data(), createdAt: toIso(row.data().createdAt) } as JobAnalysis))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt)) as unknown as T
+    }
+    if (method === 'POST') {
+      const recordRef = doc(db, 'users', user.uid, 'records', String(recordId))
+      const savedRecord = await getDoc(recordRef)
+      if (!savedRecord.exists() || savedRecord.data().kind !== 'application') throw new Error('저장된 공고를 찾을 수 없어요.')
+      const snapshot = { job: payload.job, career: payload.career, fit: payload.fit }
+      const fingerprint = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(snapshot)))
+      const hash = [...new Uint8Array(fingerprint)].map(value => value.toString(16).padStart(2, '0')).join('')
+      if (!payload.force) {
+        const cached = await getDocs(query(historyRef, where('recordId', '==', recordId)))
+        const row = cached.docs.find(item => item.data().fingerprint === hash)
+        if (row) {
+          return { id: row.id, ...row.data(), createdAt: toIso(row.data().createdAt) } as unknown as T
+        }
+      }
+      const token = await user.getIdToken()
+      const response = await api(`applications/${recordId}/ai-analysis`, { method: 'POST', headers: {
+        'Content-Type': 'application/json', Authorization: `Bearer ${token}`,
+      }, body: JSON.stringify({ recordId, job: payload.job, fingerprint: hash }) })
+      const result = await response.json().catch(() => ({})) as Record<string, any>
+      if (!response.ok) throw new Error(String(result.detail || 'AI 분석에 실패했어요.'))
+      const ref = doc(historyRef)
+      const createdAt = Timestamp.now()
+      const saved = { recordId, createdAt, model: result.model, fingerprint: hash, job: payload.job, fit: payload.fit,
+        analysis: result.analysis, inputTokens: result.inputTokens ?? null, outputTokens: result.outputTokens ?? null }
+      await setDoc(ref, saved)
+      return { id: ref.id, ...saved, createdAt: createdAt.toDate().toISOString() } as unknown as T
+    }
+  }
 
   if (path === 'workspace' && method === 'GET') return await getWorkspace(db, user.uid, user.email ?? '') as unknown as T
   if (path === 'profile' && method === 'PATCH') {

@@ -3,7 +3,7 @@ import type { RecordItem, WorkspaceProps } from '../lib/types'
 import { dateLabel, EditField, RecordEditor, safeUrl, text, validDate } from './feature-ui'
 import { PostingLinkField } from './PostingLinkField'
 import { usePostingDraft } from './use-posting-draft'
-import { FitDetail } from './JobFit'
+import { AIJobAnalysis, FitDetail } from './JobFit'
 import { analyzeFit } from '../lib/job-fit'
 export const STAGES = ['관심 공고', '지원 예정', '서류 준비 중', '지원 완료', '서류 합격', '면접 예정', '최종 합격', '불합격', '지원 취소'] as const
 type Stage = typeof STAGES[number]
@@ -45,8 +45,8 @@ function historyDate(value: string) {
   if (Number.isNaN(date.getTime())) return dateLabel(value, true)
   return new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short' }).format(date)
 }
-export function ApplicationEditor({ record, records, initialStage, roles, save, remove, onClose, onNotice }: Pick<WorkspaceProps, 'save' | 'remove' | 'records'> & {
-  record?: RecordItem; initialStage?: Stage; roles: string[]; onClose: () => void; onNotice: (notice: string) => void;
+export function ApplicationEditor({ record, records, initialStage, roles, education, career, save, remove, onClose, onNotice }: Pick<WorkspaceProps, 'save' | 'remove' | 'records'> & {
+  record?: RecordItem; initialStage?: Stage; roles: string[]; education?:string; career?:string; onClose: () => void; onNotice: (notice: string) => void;
 }) {
   const data = record?.data || {}
   const oldStage = getStage(data.stage)
@@ -56,6 +56,8 @@ export function ApplicationEditor({ record, records, initialStage, roles, save, 
     interviewDay: text(data.interview).slice(0, 10), interviewTime: text(data.interview).match(/[T ](\d{2}:\d{2})/)?.[1] || '',
     url: text(data.url), memo: text(data.memo),
     requiredSkills: text(data.requiredSkills), preferredSkills: text(data.preferredSkills),
+    employmentType: text(data.employmentType), location: text(data.location), experienceCondition: text(data.experienceCondition),
+    responsibilities: text(data.responsibilities), technologies: text(data.technologies), jobDescription: text(data.jobDescription),
   }, false)
   type ErrorKey = 'title' | 'url' | 'applied' | 'deadline' | 'interviewDay' | 'interviewTime'
   const [errors, setErrors] = useState<Partial<Record<ErrorKey, string>>>({})
@@ -88,6 +90,8 @@ export function ApplicationEditor({ record, records, initialStage, roles, save, 
       interview: form.interviewDay && form.interviewTime ? `${form.interviewDay}T${form.interviewTime}` : form.interviewDay,
       url, memo: form.memo.trim(), history,
       requiredSkills:form.requiredSkills.trim(), preferredSkills:form.preferredSkills.trim(),
+      employmentType:form.employmentType.trim(), location:form.location.trim(), experienceCondition:form.experienceCondition.trim(),
+      responsibilities:form.responsibilities.trim(), technologies:form.technologies.trim(), jobDescription:form.jobDescription.trim(),
     } }, record?.id)
     onNotice(record ? '지원 건을 수정했어요.' : '지원 건을 추가했어요.')
   }
@@ -106,14 +110,23 @@ export function ApplicationEditor({ record, records, initialStage, roles, save, 
     <EditField label="지원 단계" value={form.stage} onChange={value => set('stage', getStage(value))} options={STAGES} required />
     <details className="fit-requirements" open={form.stage === '관심 공고' || undefined}>
       <summary>공고 요건 · 역량 적합도</summary>
+      <div className="form-grid rf-form-grid">
+        <EditField label="고용 형태" value={form.employmentType} onChange={v=>set('employmentType',v)} maxLength={80} placeholder="예: 정규직, 인턴"/>
+        <EditField label="근무 지역" value={form.location} onChange={v=>set('location',v)} maxLength={120} placeholder="예: 서울, 원격"/>
+        <EditField label="경력 조건" value={form.experienceCondition} onChange={v=>set('experienceCondition',v)} maxLength={240} placeholder="예: 신입, 경력 3년 이상"/>
+      </div>
+      <EditField label="담당 업무" value={form.responsibilities} onChange={v=>set('responsibilities',v)} rows={3} maxLength={5000} placeholder="공고의 주요 업무를 입력해 주세요."/>
       <EditField label="요구 역량·조건" value={form.requiredSkills} onChange={v=>set('requiredSkills',v)} rows={2}
         maxLength={4000} placeholder="원문에 명시된 요건을 줄바꿈으로 구분해 주세요."/>
       <EditField label="우대 역량·조건" value={form.preferredSkills} onChange={v=>set('preferredSkills',v)} rows={2}
         maxLength={4000} placeholder="예: 사용자 리서치, 데이터 분석"/>
+      <EditField label="요구 기술 스택" value={form.technologies} onChange={v=>set('technologies',v)} rows={2} maxLength={2000} placeholder="예: Python, Figma, SQL"/>
+      <EditField label="채용공고 원문 (선택)" value={form.jobDescription} onChange={v=>set('jobDescription',v)} rows={6} maxLength={12000} placeholder="AI 분석에 사용할 공고 원문을 입력해 주세요."/>
       {record?.fitSource && form.url === data.url && !form.requiredSkills && !form.preferredSkills && <p className="muted">분석 원문: {record.fitSource.sourceHost} · {record.fitSource.checkedAt.slice(0,10)}. 직접 입력한 요건이 있으면 우선 반영해요.</p>}
       <FitDetail fit={analyzeFit(record?.fitSource && form.url === data.url && !form.requiredSkills && !form.preferredSkills
         ? {...form,requiredSkills:record.fitSource.requiredSkills, preferredSkills:record.fitSource.preferredSkills}
         : form,{roles},records)}/>
+      {record && <AIJobAnalysis recordId={record.id} job={{title:form.title,company:form.company,role:form.role,employmentType:form.employmentType,location:form.location,experienceCondition:form.experienceCondition,responsibilities:form.responsibilities,requiredSkills:form.requiredSkills,preferredSkills:form.preferredSkills,technologies:form.technologies,jobDescription:form.jobDescription,deadline:form.deadline}} fit={analyzeFit(form,{roles},records)} profile={{roles,education:education||'',career:career||''}} records={records}/>}
     </details>
     <div className="rf-editor-divider"><h3>지원 일정</h3><p>마감과 면접 일정은 저장하면 HOME 캘린더에 반영돼요.</p></div>
     <div className="form-grid rf-form-grid">
