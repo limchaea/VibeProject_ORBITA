@@ -5,20 +5,26 @@ import { ExperienceEditor, ProfileEditor, SkillEditor, STAR, LEVELS, getLevel, l
 import { dateLabel, FeatureButton, FeatureEmpty, FeatureHeader, SafeLink, safeUrl, text, useFeatureEntry, type FeatureProps } from './feature-ui'
 import './feature.css'
 import { PortfolioPanel } from './PortfolioPanel'
+import { ExtraRecords } from '../components/ExtraRecords'
 import './project.css'
 const TABS = [
-  { id: 'profile', label: '프로필', icon: 'user' },
-  { id: 'experience', label: '경험 보관함', icon: 'folder' },
-  { id: 'skill', label: '역량 매트릭스', icon: 'layers' },
-  { id: 'portfolio', label: '포트폴리오 자료', icon: 'archive' },
+  { id: 'profile', label: 'Career Profile', icon: 'user' },
+  { id: 'experience', label: 'Experiences', icon: 'folder' },
+  { id: 'skill', label: 'Skills', icon: 'layers' },
+  { id: 'strengths', label: 'Core Strengths', icon: 'sparkles' },
+  { id: 'activity', label: 'Activity Log', icon: 'flag' },
+  { id: 'portfolio', label: 'Portfolio', icon: 'archive' },
 ] as const
 type Tab = typeof TABS[number]['id']
 type Editor = { kind: Tab; record?: RecordItem; project?:boolean }
 function requestedTab(tab?: string): Tab {
   const value = (tab || '').toLowerCase().trim()
-  if (value === '포트폴리오 자료' || value === 'portfolio') return 'portfolio'
-  if (['experience', 'experiences', 'vault', '경험', '경험 보관함'].includes(value)) return 'experience'
-  if (['skill', 'skills', 'matrix', 'competencies', '역량', '역량 매트릭스'].includes(value)) return 'skill'
+  if (['포트폴리오 자료', 'portfolio'].includes(value)) return 'portfolio'
+  if (['experience', 'experiences', 'vault', '경험', '경험 보관함','experience vault'].includes(value)) return 'experience'
+  if (['skill', 'skills', 'matrix', 'competencies', '역량', '역량 매트릭스','skills matrix'].includes(value)) return 'skill'
+  if (['career profile'].includes(value)) return 'profile'
+  if (['activity','activity log'].includes(value)) return 'activity'
+  if (['strengths','strength','core strengths'].includes(value)) return 'strengths'
   return 'profile'
 }
 function ProfilePanel({ profile, experienceCount, skillCount, onEdit, onSwitch }: {
@@ -127,14 +133,15 @@ export default function CareerPage({ profile, records, save, remove, updateProfi
     if (next < 0) return
     event.preventDefault()
     setTab(TABS[next].id)
+    onTabChange?.(TABS[next].label)
     tabsRef.current[next]?.focus()
   }
   const close = () => setEditor(null)
   const openExperience = (record: RecordItem) => { setTab('experience'); setEditor({ kind: 'experience', record }) }
   const action = tab === 'profile' ? '프로필 편집' : tab === 'experience' ? '경험 추가' : '역량 추가'
   return <section className="rf-page rf-career">
-    <FeatureHeader label="MY CAREER" title="나의 커리어" description="희망 직무가 달라져도 사라지지 않는, 나만의 경험과 역량을 쌓아 보세요."
-      action={tab !== 'portfolio' && <FeatureButton primary icon={tab === 'profile' ? 'edit' : 'plus'} onClick={() => setEditor({ kind: tab })}>{action}</FeatureButton>} />
+    <FeatureHeader label="MY CAREER" title={TABS.find(option=>option.id===tab)?.label||'Career Profile'} description="희망 직무가 달라져도 사라지지 않는, 나만의 경험과 역량을 쌓아 보세요."
+    action={!['portfolio','activity','strengths'].includes(tab) && <FeatureButton primary icon={tab === 'profile' ? 'edit' : 'plus'} onClick={() => setEditor({ kind: tab })}>{action}</FeatureButton>} />
     <div className="rf-tabs" role="tablist" aria-label="커리어 관리 메뉴">
       {TABS.map((option, index) => <button id={`${prefix}-${option.id}`} aria-controls={`${prefix}-${option.id}-panel`} role="tab" type="button" key={option.id}
         ref={element => { tabsRef.current[index] = element }} tabIndex={tab === option.id ? 0 : -1} aria-selected={tab === option.id}
@@ -143,12 +150,12 @@ export default function CareerPage({ profile, records, save, remove, updateProfi
     {TABS.map(option => <div className="rf-tab-panel" key={option.id} id={`${prefix}-${option.id}-panel`} role="tabpanel" aria-labelledby={`${prefix}-${option.id}`} tabIndex={0} hidden={tab !== option.id}>
       {tab === option.id && (tab === 'profile' ? <ProfilePanel profile={profile} experienceCount={experiences.length} skillCount={skills.length} onEdit={() => setEditor({ kind: 'profile' })} onSwitch={next => {
         setTab(next); tabsRef.current[TABS.findIndex(item => item.id === next)]?.focus()
-      }} /> : tab === 'portfolio' ? <PortfolioPanel experiences={experiences}/> : tab === 'experience' ? <>
-        <div className="rf-panel-heading"><div><h2>경험 보관함 <span className="rf-count">{experiences.length}</span></h2><p>STAR 기록과 프로젝트의 역할·기술·결과를 모아 보세요.</p></div>
+      }} /> : tab === 'portfolio' ? <PortfolioPanel experiences={experiences}/> : tab === 'activity' ? <ExtraRecords embedded kind="activity" {...{profile,records,save,remove,updateProfile}} /> : tab === 'strengths' ? <ExtraRecords embedded kind="strength" {...{profile,records,save,remove,updateProfile}} /> : tab === 'experience' ? <>
+        <div className="rf-panel-heading"><div><h2>Experiences <span className="rf-count">{experiences.length}</span></h2><p>STAR 기록과 프로젝트의 역할·기술·결과를 모아 보세요.</p></div>
           <FeatureButton icon="plus" onClick={()=>setEditor({kind:'experience',project:true})}>프로젝트 추가</FeatureButton></div>
         <ExperiencePanel experiences={experiences} skills={skills} onOpen={openExperience} onAdd={() => setEditor({ kind: 'experience' })} />
       </> : <>
-        <div className="rf-panel-heading"><div><h2>역량 매트릭스 <span className="rf-count">{skills.length}</span></h2><p>직접 설정한 숙련 상태를 보고, 각 역량을 활용한 경험을 확인하세요.</p></div></div>
+        <div className="rf-panel-heading"><div><h2>Skills <span className="rf-count">{skills.length}</span></h2><p>직접 설정한 숙련 상태를 보고, 각 역량을 활용한 경험을 확인하세요.</p></div></div>
         <SkillsPanel skills={skills} experiences={experiences} onOpen={record => setEditor({ kind: 'skill', record })} onAdd={() => setEditor({ kind: 'skill' })} />
       </>)}
     </div>)}
