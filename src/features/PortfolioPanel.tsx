@@ -65,7 +65,7 @@ function PortfolioContent({ experiences, experienceId }: Props) {
       <span className="portfolio-header-icon"><Icon name="link" size={24} /></span>
       <div className="portfolio-header-text">
         <div className="portfolio-kicker">PORTFOLIO LIBRARY</div>
-        <h2 id={id}>포트폴리오 자료</h2>
+        <h2 id={id}>Portfolio</h2>
         <p>파일은 직접 올릴 수 없어요. 문서나 완성한 작업물의 공유 링크를 보관하고 경험에 연결해 보세요.</p>
       </div>
       <button ref={addButton} className="btn primary" type="button" disabled={loading || Boolean(error)} onClick={() => openEditor()}>

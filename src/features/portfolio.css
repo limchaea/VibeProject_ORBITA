@@ -10,7 +10,7 @@
   border-radius: 12px; color: var(--color-primary-strong); background: var(--color-surface);
 }
 .portfolio-kicker { font: 600 10px/1.5 var(--font-mono); letter-spacing: .09em; color: var(--color-primary-strong); }
-.portfolio-header h2 { font-size: clamp(20px, 2.3vw, 27px); line-height: 1.35; margin: 2px 0 4px; }
+.portfolio-header h2 { font-size: var(--section-title-size); line-height: 1.35; margin: 2px 0 4px; }
 .portfolio-header p, .portfolio-privacy p, .portfolio-state { font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
 .portfolio-privacy { display: flex; align-items: flex-start; gap: 8px; color: var(--color-text-2); }
 .portfolio-privacy > svg { flex: none; color: var(--color-primary-strong); margin-top: 2px; }

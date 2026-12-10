@@ -17,7 +17,7 @@ export function Todos({records,save,remove,edit,full,open}:TodoProps){
  if(!full)list=list.slice(0,4)
  const add=<button className={full?'btn primary':'icon-btn small bordered'} onClick={()=>edit()} aria-label="할 일 추가"><Icon name="plus" size={16}/>{full&&'할 일 추가'}</button>
  const toggle=async(item:RecordItem)=>{if(busy!==null)return;setBusy(item.id);setError('');try{await save({...item,data:{...item.data,done:!item.data.done}},item.id)}catch(e){setError((e as Error).message)}finally{setBusy(null)}}
- return <>{full&&<PageTitle title="나의 할 일" sub="작은 실천을 모아, 오늘의 목표에 가까워져요." action={add}/>}
+ return <>{full&&<PageTitle title="My Tasks" sub="작은 실천을 모아, 오늘의 목표에 가까워져요." action={add}/>}
  <section className={`tile todo-tile ${full?'full-todos':''}`}>
   <SectionTitle label="TO-DO LIST" title={full?'할 일 목록':'오늘의 할 일'} icon="todo" tone="green" action={full?<span className="count-pill">{items.length}개</span>:add}/>
   {full&&<div className="list-controls"><div className="tabs">{['전체','진행 중','완료'].map(f=><button key={f} className={f===filter?'active':''} onClick={()=>setFilter(f)}>{f} <small>{f==='전체'?items.length:f==='완료'?done:items.length-done}</small></button>)}</div>

@@ -8,7 +8,7 @@ import {Modal} from './Modal'
 import {firebaseConfigured} from '../lib/firebase'
 export function Settings({profile,navigate,refresh}:{profile:Profile;navigate:Navigate;refresh:()=>Promise<void>}){
  const [auth,setAuth]=useState<'register'|'login'|null>(null),[logout,setLogout]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('')
- return <><PageTitle title="워크스페이스 설정" sub="나의 계정과 기록의 저장 환경을 확인하세요."/>
+ return <><PageTitle title="Settings" sub="나의 계정과 기록의 저장 환경을 확인하세요."/>
  <div className="settings-grid"><section className="tile"><SectionTitle label="MY WORKSPACE" title="계정 및 프로필" icon="user"/>
  <div className="settings-id"><span className="avatar">{profile.name[0]}</span><div><h3>{profile.name}</h3><p>{profile.isDemo?'체험용 예시 워크스페이스':profile.email}</p></div></div>
  <p className="setting-text">{profile.isDemo?'현재 예시 기록을 자유롭게 편집할 수 있어요. 개인 계정을 만들면 빈 워크스페이스에서 나만의 기록을 시작해요.':'이 계정에서 작성한 경험과 역량은 희망 직무를 바꿔도 유지돼요.'}</p>

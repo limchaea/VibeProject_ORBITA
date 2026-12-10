@@ -24,8 +24,8 @@
 .rf-header > div { min-width: 0; }
 .rf-kicker { display: flex; align-items: center; gap: 8px; color: var(--rf-blue-strong); font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: .12em; }
 .rf-kicker > span { display: block; width: 16px; height: 3px; border-radius: 10px; background: var(--rf-blue); }
-.rf-header h1 { margin: 10px 0 9px; font-size: clamp(28px, 4vw, 40px); line-height: 1.12; font-weight: 800; letter-spacing: -.055em; }
-.rf-header p { color: var(--rf-muted); font-size: 14px; line-height: 1.6; }
+.rf-header h1 { margin: 10px 0 9px; font-size: var(--page-title-size); line-height: 1.2; font-weight: 800; letter-spacing: -.055em; }
+.rf-header p { color: var(--rf-muted); font-size: var(--page-description-size); line-height: 1.6; }
 .rf-header-action { flex: 0 0 auto; }
 .rf-page .rf-btn, .rf-editor .rf-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--color-border); border-radius: 10px;
@@ -34,8 +34,8 @@
 .rf-page .rf-btn:not(:disabled):hover, .rf-editor .rf-btn:not(:disabled):hover { background: var(--rf-muted-bg); }
 .rf-page .rf-btn.rf-btn-primary, .rf-editor .rf-btn.rf-btn-primary { border-color: transparent; background: var(--rf-blue); color: var(--color-primary-fg); box-shadow: var(--shadow-md); }
 .rf-page .rf-btn.rf-btn-primary:not(:disabled):hover, .rf-editor .rf-btn.rf-btn-primary:not(:disabled):hover { background: var(--rf-blue-strong); }
-.rf-tabs { display: flex; gap: 5px; border-bottom: 1px solid var(--rf-border); padding: 0 0 3px; margin-bottom: 22px; }
-.rf-tabs button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 45px; padding: 8px 15px; border: 0; border-radius: 9px 9px 3px 3px; background: transparent; color: var(--rf-muted); font-size: 14px; font-weight: 700; }
+.rf-tabs { display: flex; flex-wrap: wrap; gap: 5px; border-bottom: 1px solid var(--rf-border); padding: 0 0 3px; margin-bottom: 22px; }
+.rf-tabs button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 45px; padding: 8px 15px; border: 0; border-radius: 9px 9px 3px 3px; background: transparent; color: var(--rf-muted); font-size: var(--tab-font-size); font-weight: 700; }
 .rf-tabs button:hover { background: var(--rf-muted-bg); }
 .rf-tabs button[aria-selected='true'] { background: var(--rf-blue-soft); color: var(--rf-blue-strong); }
 .rf-tabs button[aria-selected='true']::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -4px; height: 2px; border-radius: 2px 2px 0 0; background: var(--rf-blue); }
@@ -44,7 +44,7 @@
 .rf-panel { padding: clamp(16px, 2.6vw, 24px); }
 .rf-panel-title, .rf-panel-heading, .rf-app-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .rf-panel-title { min-height: 34px; margin-bottom: 14px; }
-.rf-panel-title h2, .rf-panel-heading h2, .rf-app-toolbar h2 { display: flex; align-items: center; gap: 8px; font-size: 18px; line-height: 1.3; font-weight: 800; }
+.rf-panel-title h2, .rf-panel-heading h2, .rf-app-toolbar h2 { display: flex; align-items: center; gap: 8px; font-size: var(--section-title-size); line-height: 1.3; font-weight: 800; }
 .rf-panel-caption { color: var(--rf-muted); font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: .09em; }
 .rf-panel-heading { margin-bottom: 16px; }
 .rf-panel-heading p, .rf-app-toolbar p { margin-top: 5px; color: var(--rf-muted); font-size: 13px; line-height: 1.6; }
@@ -232,7 +232,7 @@
   .rf-header { gap: 12px; margin-bottom: 20px; }
   .rf-header p { font-size: 13px; }
   .rf-profile-grid { grid-template-columns: minmax(0, 1fr); }
-  .rf-tabs button { font-size: 12px; padding-inline: 8px; gap: 5px; }
+  .rf-tabs button { padding-inline: 8px; gap: 5px; }
   .rf-tabs button svg { width: 14px; }
   .rf-stat { padding: 10px; gap: 7px; }
   .rf-stat-icon { width: 31px; height: 31px; }

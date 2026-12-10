@@ -32,19 +32,22 @@
 .scrap-entry p { margin-top: 3px; font-size: 12px; color: var(--color-text-2); }
 .scrap-entry > div { flex: 1 1 210px; }
 .scrap-entry .btn { color: var(--color-primary-strong); }
-.scrap-dialog { display: grid; gap: 13px; }
+.scrap-dialog, .scrap-dialog > * { min-width: 0; }
+.scrap-dialog { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
+.scrap-lead { overflow-wrap: anywhere; }
 .scrap-step { padding-top: 4px; }
 .scrap-step .eyebrow { color: var(--color-primary-strong); }
-.scrap-results { display: grid; gap: 8px; }
+.scrap-results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
 .scrap-result {
   display: flex; align-items: flex-start; gap: 9px; padding: 11px 12px;
+  min-width: 0; max-width: 100%; box-sizing: border-box;
   background: var(--color-surface-2); border-radius: var(--radius-sm); cursor: pointer;
 }
 .scrap-result input { flex-shrink: 0; accent-color: var(--color-primary); margin-top: 4px; }
-.scrap-result span { min-width: 0; }
+.scrap-result span { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
 .scrap-result strong { display: block; font-size: 13px; overflow-wrap: anywhere; }
-.scrap-result small, .scrap-result em { display: block; margin-top: 3px; font-size: 12px; line-height: 1.5; color: var(--color-text-2); }
-.scrap-result .scrap-origin { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--color-muted); font-size: 11px; }
+.scrap-result small, .scrap-result em { display: block; margin-top: 3px; font-size: 12px; line-height: 1.5; color: var(--color-text-2); overflow-wrap: anywhere; }
+.scrap-result .scrap-origin { color: var(--color-muted); font-size: 11px; white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
 .scrap-result em { font-style: normal; color: var(--color-primary-strong); }
 .scrap-foot { align-items: flex-start; color: var(--color-muted); font-size: 11px; line-height: 1.5; }
 .scrap-foot svg { flex-shrink: 0; margin-top: 2px; }

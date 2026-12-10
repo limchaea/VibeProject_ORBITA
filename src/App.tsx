@@ -18,7 +18,8 @@ import {APP_NAME} from './lib/brand'
 import {NotesPage} from './components/NotesPage'
 import OurOrbit from './features/OurOrbit'
 import {firebaseAuth,firebaseConfigured} from './lib/firebase'
-const labels:Record<Page,string>={home:'홈 대시보드',todos:'나의 할 일',calendar:'캘린더',notes:'개인 메모',career:'나의 커리어',applications:'지원 보드',strength:'핵심 강점',activity:'활동 기록',settings:'워크스페이스 설정',orbit:'OUR ORBIT'}
+const labels:Record<Page,string>={home:'Home',todos:'My Tasks',calendar:'Calendar',notes:'Notes',career:'My Career',applications:'Applications',strength:'Core Strengths',activity:'Activity Log',settings:'Settings',orbit:'OUR ORBIT'}
+const tabLabels:Record<string,string>={'프로필':'Career Profile','경험 보관함':'Experiences','역량 매트릭스':'Skills','포트폴리오 자료':'Portfolio','관심 공고 분석':'Job Fit',profile:'Career Profile',experience:'Experiences',skill:'Skills',strengths:'Core Strengths','Core Strengths':'Core Strengths',activity:'Activity Log','Activity Log':'Activity Log',portfolio:'Portfolio',groups:'Study Groups',calendar:'Shared Calendar'}
 function readAddress():Address{
  try{const [page,tab]=decodeURIComponent(location.hash.slice(1)).split('/');return {page:Object.prototype.hasOwnProperty.call(labels,page)?page as Page:'home',tab}}
  catch{return {page:'home'}}
@@ -34,7 +35,7 @@ export default function App(){
  useEffect(()=>{const fn=()=>{setAddress(readAddress());setEditor(null);setAgenda(false);setMobile(false)}
   window.addEventListener('popstate',fn);return()=>window.removeEventListener('popstate',fn)
  },[])
- useEffect(()=>{document.title=`${labels[address.page]} · ${APP_NAME}`},[address.page])
+ useEffect(()=>{document.title=`${tabLabels[address.tab||'']||labels[address.page]} · ${APP_NAME}`},[address.page,address.tab])
  useEffect(()=>{if(!mobile)return;const fn=(e:KeyboardEvent)=>{if(e.key==='Escape')setMobile(false)};document.addEventListener('keydown',fn);return()=>document.removeEventListener('keydown',fn)},[mobile])
  if(!workspace)return <div className="loading-screen"><Brand/>{error?<><p role="alert">{error}</p><button className="btn primary" onClick={()=>{setError('');reload().catch(e=>setError(e.message))}}>다시 불러오기</button></>:<p>나의 워크스페이스를 불러오고 있어요…</p>}</div>
  const data={...workspace,save,remove,updateProfile}
@@ -44,7 +45,7 @@ export default function App(){
  const key=address.page+(address.tab||'')+(address.id||'')+(address.create?'create':'')
  return <div className="app-shell"><a className="skip-main" href="#main-content">본문으로 이동</a>
  <Sidebar {...workspace} address={address} navigate={navigate} mobile={mobile} close={()=>setMobile(false)}/>
- <div className="workspace-main"><Topbar address={address} label={address.tab||labels[address.page]} openMenu={()=>setMobile(true)} onAgenda={()=>setAgenda(true)} onCalendar={()=>navigate('calendar')}/>
+ <div className="workspace-main"><Topbar address={address} label={tabLabels[address.tab||'']||labels[address.page]} openMenu={()=>setMobile(true)} onAgenda={()=>setAgenda(true)} onCalendar={()=>navigate('calendar')}/>
  <main id="main-content" className="workspace-content" key={key}>
  {address.page==='home'&&<Dashboard {...data} navigate={navigate} setEditor={setEditor} onSchedule={onSchedule} quick={quick}/>}
  {address.page==='todos'&&<Todos {...data} full edit={item=>setEditor({kind:'todo',item})} open={()=>navigate('todos')}/>}
@@ -54,7 +55,7 @@ export default function App(){
  {(address.page==='activity'||address.page==='strength')&&<ExtraRecords {...data} kind={address.page}/>}
  {address.page==='notes'&&<NotesPage key={workspace.workspaceId}/>}
  {address.page==='settings'&&<Settings profile={workspace.profile} navigate={navigate} refresh={reload}/>}
- {address.page==='orbit'&&(firebaseConfigured&&firebaseAuth?.currentUser?<OurOrbit tab={address.tab} name={workspace.profile.name}/>:<div className="tile"><h2>로그인 후 이용할 수 있어요</h2><p className="muted">OUR ORBIT은 Firebase 계정과 연결된 친구 및 스터디 기능이에요. 계정으로 로그인한 뒤 다시 열어 주세요.</p><button className="btn primary" onClick={()=>navigate('settings')}>계정 설정</button></div>)}</main></div>
+ {address.page==='orbit'&&(firebaseConfigured&&firebaseAuth?.currentUser?<OurOrbit tab={address.tab} name={workspace.profile.name}/>:<div className="tile orbit-login-gate"><h2>로그인 후 이용할 수 있어요</h2><p className="muted">OUR ORBIT은 Firebase 계정과 연결된 친구 및 스터디 기능이에요. 계정으로 로그인한 뒤 다시 열어 주세요.</p><button className="btn primary" onClick={()=>navigate('settings')}>계정 설정</button></div>)}</main></div>
  {editor&&<EntryEditor editor={editor} {...data} onClose={()=>setEditor(null)}/>}
  {agenda&&<Modal title="예정 일정 알림" onClose={()=>setAgenda(false)}><p className="muted">워크스페이스에 등록된 가까운 일정이에요. 자동 발송 알림은 연결되어 있지 않아요.</p>
  <div className="agenda-list">{upcoming.slice(0,6).map(e=><button className="day-event" key={e.key} onClick={()=>onSchedule(e)}><span className="badge blue">{e.category}</span><span>{e.title}<small>{shortDate(e.date)} {e.time}</small></span><Icon name="right" size={14}/></button>)}{!upcoming.length&&<p className="muted">예정된 일정이 없어요.</p>}</div>

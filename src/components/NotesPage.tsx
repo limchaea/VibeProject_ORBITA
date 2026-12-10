@@ -35,7 +35,7 @@ export function NotesPage() {
     } finally { busy.current = false; setSaving(false) }
   }
   return <section className="rf-page notes-page">
-    <FeatureHeader label="PERSONAL NOTES" title="개인 메모" description="떠오른 아이디어와 커리어 여정의 작은 기록을 모아 두세요."/>
+    <FeatureHeader label="PERSONAL NOTES" title="Notes" description="떠오른 아이디어와 커리어 여정의 작은 기록을 모아 두세요."/>
     <div className="notes-layout">
       <form className="tile note-composer" onSubmit={submit} aria-busy={saving}>
         <SectionTitle label="QUICK NOTE" title="새 메모" icon="edit"/>
