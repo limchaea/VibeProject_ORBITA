@@ -6,10 +6,8 @@ from urllib.parse import urlsplit
 
 from fastapi import APIRouter, HTTPException, Request
 
-from .accounts import session_owner
 from .posting_fetch import PostingFetchError, fetch_posting
 from .posting_parser import extract_posting
-from .store import storage
 from .validation import link
 
 router = APIRouter(prefix='/api/applications')
@@ -30,12 +28,13 @@ def check_frequency(owner):
 
 @router.post('/import-link')
 def import_link(body: dict, request: Request):
-    with storage() as db:
-        owner = session_owner(db, request)
     url = link(body.get('url', ''))
     if not url or set(body) != {'url'}:
         raise HTTPException(422, '조회할 공고 링크를 입력해 주세요.')
-    check_frequency(owner)
+    # This endpoint reads only a public job URL; it does not access workspace data.
+    # Limit by client address because the app's accounts no longer use SQLite sessions.
+    client = request.client.host if request.client else 'unknown'
+    check_frequency(client)
     if not _slots.acquire(blocking=False):
         raise HTTPException(429, '공고를 불러오는 중인 사용자가 많아요. 잠시 후 다시 시도해 주세요.')
     try:
