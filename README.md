@@ -1,12 +1,12 @@
 # ORBITA · Find your own orbit.
 ## 시작하기
-기본 화면은 브라우저 세션별로 분리된 **체험 워크스페이스**다. 화면의 초기 기록은 설명용 예시이며 외부에서 수집한 채용·개인 정보가 아니다. `워크스페이스 설정 → 내 워크스페이스 만들기`로 개인 계정을 만들면 예시 기록이 없는 계정이 열린다. 비밀번호 복구 코드는 최초 생성 시 보관한다.
+기본 화면은 **체험 워크스페이스**다. 화면의 초기 기록은 설명용 예시이며 외부에서 수집한 채용·개인 정보가 아니다. `워크스페이스 설정 → 내 워크스페이스 만들기`에서 Firebase Authentication 계정을 만들면 예시와 분리된 개인 워크스페이스가 열린다. 체험 기록은 브라우저에, 회원 기록은 Cloud Firestore의 사용자별 경로에 저장한다.
 ## 이번 구현
 - 홈: 회원 프로필과 목표, 실제 기록 기반의 준비 현황, 할 일, 통합 캘린더, 다가오는 일정, 규칙 기반 다음 행동.
 - 커리어: 학력·경력 소개, 여러 희망 직무와 순위, STAR 경험, 역량과 다대다 연결, 경험 근거가 있는 핵심 강점, 활동 기록.
 - 지원: 9단계 칸반·리스트, 검색과 단계 필터, 마감·면접 원본 편집, 서버 생성 단계 이력.
 - 할 일·일정: 원본 생성·수정·삭제, 우선순위·지원 연결·완료 상태, 모바일 스와이프 삭제 확인. 캘린더에는 별도 사본을 저장하지 않는다.
-- 계정: 이 미리보기의 독립 계정, 로그인·로그아웃, 일회성 복구 코드. 저장소는 FastAPI와 SQLite다. 비밀번호는 salt가 있는 PBKDF2-SHA256 해시이며, 세션은 HttpOnly 쿠키와 서버측 토큰 해시를 사용한다.
+- 계정: Firebase Authentication 이메일/비밀번호 가입·로그인·재설정 이메일. 프로필·기록·메모·포트폴리오 링크는 회원 UID 아래 저장한다.
 ## 설계 산출물
 1. 전체 IA 및 사용자 흐름: `docs/PHASE1.md` §1
 2. 단계별 범위: 같은 문서 §2
@@ -17,7 +17,7 @@
 7. 컴포넌트 구조: `docs/PHASE1.md` §7
 8. API·날짜·저장 기준: §8
 9. 승인 체크리스트와 결과: §9 및 `docs/VERIFICATION.md`
-미리보기 물리 모델(`backend/store.py`)과 운영 Supabase 정규화 모델(`supabase/phase1.sql`)은 별도이다. 운영에서는 `auth.users`만 인증 원본으로 사용한다. Supabase SQL은 이 환경에 적용되지 않았다. 직접 연결된 PostgreSQL RLS, 이메일 인증/복구 메일, Storage 업로드, AI 분석, 공고 수집 및 예약 알림은 현재 제공하지 않는다.
+Firebase 웹 설정은 루트 `.env`에서 읽으며 `.env*`는 Git에서 제외한다. `.env.example`은 입력 항목 안내용이다. Authentication에서 이메일/비밀번호 제공자를 켠다. Firestore 규칙과 인덱스를 배포하려면 프로젝트 루트에서 Firebase CLI로 `firebase deploy --only firestore:rules,firestore:indexes`를 실행한다. OUR ORBIT 데이터 구조와 사용 안내는 `docs/OUR_ORBIT.md`에 있다. 기존 `supabase/phase1.sql`과 `backend/store.py`는 이전 설계/미리보기 자료이며 Firebase의 활성 데이터 경로가 아니다. 공고 원문은 사용자가 요청할 때 기존 FastAPI 파서로 공개 페이지를 조회한다. 직접 연결된 파일 업로드, AI 분석, 예약 알림은 제공하지 않는다.
 ## 검증 재실행
 ```sh
 python -m unittest discover -s backend/tests -v

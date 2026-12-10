@@ -21,7 +21,7 @@ export interface WorkspaceProps extends Workspace {
   remove:(id:number)=>Promise<void>
   updateProfile:(patch:Partial<Profile>)=>Promise<void>
 }
-export type Page = 'home'|'todos'|'calendar'|'career'|'applications'|'strength'|'activity'|'settings'|'notes'
+export type Page = 'home'|'todos'|'calendar'|'career'|'applications'|'strength'|'activity'|'settings'|'notes'|'orbit'
 export type Address = {page:Page;tab?:string;id?:number;create?:boolean}
 export type Navigate = (page:Page, options?:Omit<Address,'page'>)=>void
 export type Editor = {kind:'todo'|'event';item?:RecordItem;date?:string} | null

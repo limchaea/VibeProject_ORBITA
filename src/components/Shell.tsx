@@ -18,6 +18,7 @@ export function Sidebar({profile,records,address,navigate,mobile,close}:Props){
   {item('home','grid','홈 대시보드')}{item('todos','todo','나의 할 일',undefined,records.filter(r=>r.kind==='todo'&&!r.data.done).length)}{item('calendar','calendar','캘린더')}{item('notes','note','개인 메모')}</div>
   <div className="nav-group"><div className="nav-caption">MY CAREER</div>{item('career','profile','커리어 프로필','프로필')}{item('career','folder','경험 보관함','경험 보관함')}{item('career','skill','역량 매트릭스','역량 매트릭스')}{item('strength','sparkles','핵심 강점')}{item('activity','flag','활동 기록')}{item('career','archive','포트폴리오 자료','포트폴리오 자료')}</div>
   <div className="nav-group"><div className="nav-caption">APPLICATIONS</div>{item('applications','board','지원 보드')}{item('applications','target','관심 공고 분석','관심 공고 분석')}</div>
+  <div className="nav-group"><div className="nav-caption">OUR ORBIT</div>{item('orbit','profile','Friends')}{item('orbit','sparkles','Study Groups','groups')}{item('orbit','calendar','Shared Calendar','calendar')}</div>
  </nav>
  <div className="sidebar-bottom">{item('settings','settings','워크스페이스 설정')}
  <button className="account-tile" onClick={()=>{navigate('settings');close()}}><span className="avatar">{profile.name.slice(-2,-1)||profile.name[0]}</span><span><b>{profile.name}</b><small>{profile.isDemo?'체험 워크스페이스':'개인 워크스페이스'}</small></span><Icon name="down" size={13}/></button></div>

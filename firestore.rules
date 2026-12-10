@@ -1,0 +1,318 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validRecord() {
+      return request.resource.data.keys().hasOnly([
+          'kind', 'title', 'data', 'idOrder', 'createdAt', 'updatedAt', 'fitSource'
+        ])
+        && request.resource.data.kind in [
+          'todo', 'event', 'experience', 'skill',
+          'application', 'strength', 'activity'
+        ]
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 150
+        && request.resource.data.data is map
+        && request.resource.data.idOrder is int
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    function validProfile() {
+      return request.resource.data.keys().hasOnly([
+          'name', 'roles', 'purpose', 'education', 'career', 'bio',
+          'link', 'goal', 'updatedAt'
+        ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 50
+        && request.resource.data.roles is list
+        && request.resource.data.roles.size() <= 25
+        && request.resource.data.purpose is string
+        && request.resource.data.purpose.size() <= 80
+        && request.resource.data.education is string
+        && request.resource.data.education.size() <= 1800
+        && request.resource.data.career is string
+        && request.resource.data.career.size() <= 1800
+        && request.resource.data.bio is string
+        && request.resource.data.bio.size() <= 1600
+        && request.resource.data.link is string
+        && request.resource.data.link.size() <= 2048
+        && request.resource.data.goal is string
+        && request.resource.data.goal.size() <= 140
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    function validNote() {
+      return request.resource.data.keys().hasOnly(['body', 'createdAt', 'updatedAt'])
+        && request.resource.data.body is string
+        && request.resource.data.body.size() > 0
+        && request.resource.data.body.size() <= 4000
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    function validPortfolioLink() {
+      return request.resource.data.keys().hasOnly([
+          'title', 'url', 'experienceId', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 150
+        && request.resource.data.url is string
+        && request.resource.data.url.size() <= 2048
+        && (request.resource.data.experienceId == null
+          || request.resource.data.experienceId is int)
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    function validCounter() {
+      return request.resource.data.keys().hasOnly(['nextId', 'updatedAt'])
+        && request.resource.data.nextId is int
+        && request.resource.data.nextId > 0
+        && request.resource.data.updatedAt is timestamp;
+    }
+
+    function orbitMember(groupId) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/studyGroups/$(groupId)/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/studyGroups/$(groupId)/members/$(request.auth.uid)).data.status == 'active';
+    }
+    function orbitCanSeeGroup(groupId) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/studyGroups/$(groupId)/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/studyGroups/$(groupId)/members/$(request.auth.uid)).data.status in ['active', 'invited'];
+    }
+    function orbitGroupRootVisible(groupId) {
+      return request.auth != null && request.auth.uid in resource.data.memberIds
+        && orbitCanSeeGroup(groupId);
+    }
+    function acceptedFriend(a, b) {
+      return exists(/databases/$(database)/documents/friendships/$(a + '_' + b))
+        || exists(/databases/$(database)/documents/friendships/$(b + '_' + a));
+    }
+    function validOrbitProfile() {
+      return request.resource.data.keys().hasOnly(['nickname','bio','roles','interests','goal','friendCode','updatedAt'])
+        && request.resource.data.nickname is string && request.resource.data.nickname.size() > 0 && request.resource.data.nickname.size() <= 40
+        && request.resource.data.bio is string && request.resource.data.bio.size() <= 240
+        && request.resource.data.roles is list && request.resource.data.roles.size() <= 12
+        && request.resource.data.interests is list && request.resource.data.interests.size() <= 20
+        && request.resource.data.goal is string && request.resource.data.goal.size() <= 140
+        && request.resource.data.friendCode is string && request.resource.data.friendCode.matches('^[A-HJ-NP-Z2-9]{6}$')
+        && request.resource.data.updatedAt is timestamp;
+    }
+    function validTask() {
+      return request.resource.data.keys().hasOnly(['title','description','priority','assigneeId','startDate','dueDate','createdBy','createdAt','updatedAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+        && request.resource.data.description is string && request.resource.data.description.size() <= 1000
+        && request.resource.data.priority in ['낮음','보통','높음']
+        && request.resource.data.assigneeId is string && request.resource.data.startDate is string && request.resource.data.dueDate is string
+        && request.resource.data.createdBy is string && request.resource.data.updatedAt is timestamp;
+    }
+    function validStudyEvent() {
+      return request.resource.data.keys().hasOnly(['title','description','startAt','endAt','participantIds','memo','createdBy','createdAt','updatedAt'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+        && request.resource.data.description is string && request.resource.data.description.size() <= 1000
+        && request.resource.data.startAt is string && request.resource.data.endAt is string
+        && request.resource.data.participantIds is list && request.resource.data.memo is string && request.resource.data.memo.size() <= 1000
+        && request.resource.data.createdBy is string && request.resource.data.updatedAt is timestamp;
+    }
+
+    match /users/{uid} {
+      allow read: if owns(uid);
+      allow create, update: if owns(uid) && validProfile();
+      allow delete: if false;
+
+      match /records/{recordId} {
+        allow read: if owns(uid);
+        allow create: if owns(uid) && validRecord();
+        allow update: if owns(uid)
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.kind == resource.data.kind
+          && validRecord();
+        allow delete: if owns(uid);
+      }
+
+      match /notes/{noteId} {
+        allow read: if owns(uid);
+        allow create: if owns(uid) && validNote();
+        allow update: if owns(uid) && validNote()
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if owns(uid);
+      }
+
+      match /portfolioLinks/{linkId} {
+        allow read: if owns(uid);
+        allow create: if owns(uid) && validPortfolioLink();
+        allow update: if owns(uid) && validPortfolioLink()
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if owns(uid);
+      }
+
+      match /requests/{requestId} {
+        allow read, write: if owns(uid);
+      }
+
+      match /meta/{metaId} {
+        allow read: if owns(uid)
+          && metaId in ['recordCounter', 'noteCounter', 'portfolioCounter'];
+        allow create: if owns(uid)
+          && metaId in ['recordCounter', 'noteCounter', 'portfolioCounter']
+          && validCounter() && request.resource.data.nextId == 1;
+        allow update: if owns(uid)
+          && metaId in ['recordCounter', 'noteCounter', 'portfolioCounter']
+          && validCounter()
+          && request.resource.data.nextId == resource.data.nextId + 1;
+        allow delete: if false;
+      }
+
+      match /friends/{friendUid} {
+        allow read: if owns(uid);
+        allow write: if false;
+      }
+    }
+
+    match /orbitProfiles/{uid} {
+      allow get: if owns(uid) || (request.auth != null && (acceptedFriend(request.auth.uid, uid)
+        || (exists(/databases/$(database)/documents/friendCodes/$(resource.data.friendCode))
+          && get(/databases/$(database)/documents/friendCodes/$(resource.data.friendCode)).data.uid == uid)));
+      allow list: if owns(uid) || (request.auth != null && acceptedFriend(request.auth.uid, uid));
+      allow create: if owns(uid) && validOrbitProfile();
+      allow update: if owns(uid) && validOrbitProfile()
+        && request.resource.data.friendCode == resource.data.friendCode;
+      allow delete: if false;
+    }
+    match /friendCodes/{code} {
+      allow get: if request.auth != null;
+      allow list: if false;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt is timestamp
+        && getAfter(/databases/$(database)/documents/orbitProfiles/$(request.auth.uid)).data.friendCode == code;
+      allow update, delete: if false;
+    }
+    match /friendRequests/{requestId} {
+      allow get: if request.auth != null && (!exists(/databases/$(database)/documents/friendRequests/$(requestId))
+        || resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow list: if request.auth != null
+        && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['fromUid','fromName','toUid','toName','status','createdAt','updatedAt'])
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toUid is string && request.resource.data.toUid != request.auth.uid
+        && request.resource.data.status == 'pending'
+        && (requestId == request.auth.uid + '_' + request.resource.data.toUid
+          || requestId == request.resource.data.toUid + '_' + request.auth.uid)
+        && request.resource.data.createdAt is timestamp && request.resource.data.updatedAt is timestamp;
+      allow update: if request.auth != null
+        && request.resource.data.fromUid == resource.data.fromUid
+        && request.resource.data.toUid == resource.data.toUid
+        && request.resource.data.fromName == resource.data.fromName
+        && request.resource.data.toName == resource.data.toName
+        && request.resource.data.updatedAt is timestamp
+        && ((resource.data.toUid == request.auth.uid && resource.data.status == 'pending'
+          && request.resource.data.status in ['accepted','declined']
+          && request.resource.data.createdAt == resource.data.createdAt)
+          || (resource.data.fromUid == request.auth.uid && resource.data.status == 'declined'
+          && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp)
+          || (resource.data.fromUid == request.auth.uid && resource.data.status == 'accepted'
+          && request.resource.data.status == 'pending' && request.resource.data.createdAt is timestamp
+          && !exists(/databases/$(database)/documents/friendships/$(resource.data.fromUid + '_' + resource.data.toUid))
+          && !exists(/databases/$(database)/documents/friendships/$(resource.data.toUid + '_' + resource.data.fromUid))));
+      allow delete: if request.auth != null && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+    }
+    match /friendships/{friendshipId} {
+      allow get: if request.auth != null && (!exists(/databases/$(database)/documents/friendships/$(friendshipId))
+        || request.auth.uid in resource.data.uids);
+      allow list: if request.auth != null && request.auth.uid in resource.data.uids;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uids','createdAt'])
+        && request.resource.data.uids is list && request.resource.data.uids.size() == 2
+        && request.auth.uid in request.resource.data.uids
+        && request.resource.data.createdAt is timestamp
+        && existsAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.uids[0] + '_' + request.resource.data.uids[1]))
+        && getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.uids[0] + '_' + request.resource.data.uids[1])).data.status == 'accepted';
+      allow update: if false;
+      allow delete: if request.auth != null && request.auth.uid in resource.data.uids;
+    }
+    match /studyGroups/{groupId} {
+      allow read: if orbitGroupRootVisible(groupId);
+      allow create: if request.auth != null
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.memberIds == [request.auth.uid]
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.description is string && request.resource.data.description.size() <= 800
+        && request.resource.data.category is string && request.resource.data.goal is string
+        && request.resource.data.maxMembers is int && request.resource.data.maxMembers >= 2 && request.resource.data.maxMembers <= 30
+        && request.resource.data.status == 'active';
+      allow update: if (request.auth != null && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.memberIds is list && request.resource.data.memberIds.size() <= resource.data.maxMembers
+        && request.resource.data.name == resource.data.name
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds','status','updatedAt']))
+        || (request.auth != null && request.auth.uid in resource.data.memberIds
+          && request.resource.data.memberIds is list
+          && request.resource.data.memberIds.size() == resource.data.memberIds.size() - 1
+          && !(request.auth.uid in request.resource.data.memberIds)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds','updatedAt'])
+          && get(/databases/$(database)/documents/studyGroups/$(groupId)/members/$(request.auth.uid)).data.status in ['active','invited']);
+      allow delete: if false;
+      match /members/{memberUid} {
+        allow read: if orbitCanSeeGroup(groupId);
+        allow create: if request.auth != null && memberUid == request.auth.uid
+          && getAfter(/databases/$(database)/documents/studyGroups/$(groupId)).data.ownerId == request.auth.uid
+          && request.resource.data.role == 'owner' && request.resource.data.status == 'active';
+        allow create: if request.auth != null && get(/databases/$(database)/documents/studyGroups/$(groupId)).data.ownerId == request.auth.uid
+          && request.resource.data.uid == memberUid && request.resource.data.role == 'member' && request.resource.data.status == 'invited'
+          && acceptedFriend(request.auth.uid, memberUid)
+          && memberUid in getAfter(/databases/$(database)/documents/studyGroups/$(groupId)).data.memberIds;
+        allow update: if request.auth != null && memberUid == request.auth.uid
+          && resource.data.status == 'invited' && request.resource.data.status in ['active','declined']
+          && request.resource.data.uid == memberUid;
+        allow delete: if request.auth != null && (memberUid == request.auth.uid
+          || get(/databases/$(database)/documents/studyGroups/$(groupId)).data.ownerId == request.auth.uid);
+      }
+      match /tasks/{taskId} {
+        allow read: if orbitMember(groupId);
+        allow create: if orbitMember(groupId) && validTask();
+        allow update: if orbitMember(groupId) && validTask()
+          && request.resource.data.createdBy == resource.data.createdBy;
+        allow delete: if orbitMember(groupId);
+        match /completions/{memberUid} {
+          allow read: if orbitMember(groupId);
+          allow create, update: if orbitMember(groupId) && memberUid == request.auth.uid
+            && request.resource.data.keys().hasOnly(['done','updatedAt'])
+            && request.resource.data.done is bool && request.resource.data.updatedAt is timestamp;
+          allow delete: if orbitMember(groupId) && (memberUid == request.auth.uid
+            || get(/databases/$(database)/documents/studyGroups/$(groupId)).data.ownerId == request.auth.uid);
+        }
+      }
+      match /events/{eventId} {
+        allow read: if orbitMember(groupId);
+        allow create: if orbitMember(groupId) && validStudyEvent() && request.resource.data.createdBy == request.auth.uid;
+        allow update: if orbitMember(groupId) && validStudyEvent() && request.resource.data.createdBy == resource.data.createdBy;
+        allow delete: if orbitMember(groupId);
+      }
+      match /activities/{activityId} {
+        allow read: if orbitMember(groupId);
+        allow create: if orbitMember(groupId)
+          && request.resource.data.keys().hasOnly(['uid','type','targetId','createdAt'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.type in ['group_created','group_joined','task_created','task_completed','event_created']
+          && request.resource.data.targetId is string && request.resource.data.createdAt is timestamp;
+        allow update, delete: if false;
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+  }
+}
