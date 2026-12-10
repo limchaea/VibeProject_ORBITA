@@ -21,7 +21,7 @@ export function AccountDialog({initial,onClose,refresh}:{initial:Mode;onClose:()
     await refresh();onClose()
    }else if(mode==='login'){await request('auth/login','POST',{email,password});await refresh();onClose()}
    else {await request('auth/recover','POST',{email});setSuccess('비밀번호 재설정 이메일을 보냈어요. 받은 편지함을 확인해 주세요.')}
-  }catch(err){const message=(err as Error).message;setError(message.includes('auth/operation-not-allowed')?'Firebase Console의 Authentication에서 이메일/비밀번호 로그인을 켜 주세요.':message.includes('permission-denied')?'Firestore 보안 규칙을 배포했는지 확인해 주세요.':message)}finally{setBusy(false)}
+  }catch(err){const error=err as Error&{code?:string},message=error.message;const denied=error.code==='permission-denied'||/missing or insufficient permissions/i.test(message);setError(message.includes('auth/operation-not-allowed')?'Firebase Console의 Authentication에서 이메일/비밀번호 로그인을 켜 주세요.':denied?'Firestore 접근 권한이 거부됐어요. Firebase Console의 Firestore Database > Rules에 프로젝트의 firestore.rules 규칙을 배포했는지 확인해 주세요.':message)}finally{setBusy(false)}
  }
  const title=mode==='register'?(step===1?'나의 워크스페이스 만들기':'커리어 시작하기'):mode==='login'?'워크스페이스 로그인':'비밀번호 재설정'
  return <Modal title={title} onClose={()=>{if(!busy)onClose()}}>

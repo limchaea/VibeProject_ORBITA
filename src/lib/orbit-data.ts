@@ -1,12 +1,12 @@
 import {
-  collection, deleteDoc, doc, getDoc, getDocs, query, runTransaction,
+  collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, runTransaction,
   serverTimestamp, setDoc, Timestamp, where, writeBatch, type Firestore,
 } from 'firebase/firestore'
 
 export type OrbitProfile = { uid: string; nickname: string; bio: string; roles: string[]; interests: string[]; goal: string; friendCode: string }
 export type FriendRequest = { id: string; fromUid: string; fromName: string; toUid: string; toName: string; status: 'pending'|'accepted'|'declined'; createdAt?: unknown }
 export type OrbitFriend = { uid: string; nickname: string; bio: string; roles: string[]; interests: string[]; goal: string }
-export type Group = { id: string; ownerId: string; name: string; description: string; category: string; goal: string; startDate: string; endDate: string; maxMembers: number; status: 'active'|'archived'; createdAt?: unknown }
+export type Group = { id: string; ownerId: string; name: string; description: string; category: string; goal: string; startDate: string; endDate: string; maxMembers: number; status: 'active'|'archived'; membershipStatus?: 'active'|'invited'; createdAt?: unknown }
 export type Member = { uid: string; name: string; role: 'owner'|'member'; status: 'invited'|'active'; invitedBy?: string }
 export type StudyTask = { id: string; title: string; description: string; priority: string; assigneeId: string; startDate: string; dueDate: string; createdBy: string; completions: Record<string, boolean> }
 export type StudyEvent = { id: string; title: string; description: string; startAt: string; endAt: string; participantIds: string[]; memo: string; createdBy: string }
@@ -18,9 +18,17 @@ const userName=(name:string)=>name.trim().slice(0,40)
 export async function getOrbitProfile(db:Firestore,uid:string){const s=await getDoc(profileDoc(db,uid));return s.exists()?{uid,...s.data()} as OrbitProfile:null}
 export async function ensureOrbitProfile(db:Firestore,uid:string,name:string){
   const ref=profileDoc(db,uid),s=await getDoc(ref)
-  if(s.exists())return {...s.data(),uid} as OrbitProfile
+  const fallbackName=userName(name)
+  if(s.exists()){
+    const current=s.data()
+    if((!current.nickname||current.nickname==='ORBITA 회원')&&fallbackName&&fallbackName!=='ORBITA 회원'){
+      await setDoc(ref,{nickname:fallbackName,updatedAt:serverTimestamp()},{merge:true})
+      return {...current,uid,nickname:fallbackName} as OrbitProfile
+    }
+    return {...current,uid} as OrbitProfile
+  }
   const code=Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')
-  const p={nickname:userName(name)||'ORBITA 회원',bio:'',roles:[],interests:[],goal:'',friendCode:code,updatedAt:serverTimestamp()}
+  const p={nickname:fallbackName||'ORBITA 회원',bio:'',roles:[],interests:[],goal:'',friendCode:code,updatedAt:serverTimestamp()}
   await setDoc(ref,p);await setDoc(doc(db,'friendCodes',code),{uid,createdAt:serverTimestamp()});return {uid,...p} as OrbitProfile
 }
 export async function updateOrbitProfile(db:Firestore,uid:string,patch:Partial<OrbitProfile>){
@@ -46,12 +54,22 @@ export async function answerFriendRequest(db:Firestore,uid:string,r:FriendReques
  const from=await getOrbitProfile(db,r.fromUid),to=await getOrbitProfile(db,r.toUid);if(!from||!to)throw new Error('프로필 정보를 찾을 수 없어요.')
  await runTransaction(db,async tx=>{const ref=doc(db,'friendRequests',r.id),cur=await tx.get(ref);if(!cur.exists()||cur.data().status!=='pending'||![r.fromUid,r.toUid].includes(uid))throw new Error('요청 상태가 변경됐어요. 새로고침해 주세요.')
  tx.update(ref,{status:accept?'accepted':'declined',updatedAt:serverTimestamp()})
- if(accept){const edge=friendDoc(db,r.fromUid,r.toUid);tx.set(edge,{uids:[r.fromUid,r.toUid],createdAt:serverTimestamp()})}})
+ if(accept){const edge=friendDoc(db,r.fromUid,r.toUid);tx.set(edge,{uids:[r.fromUid,r.toUid].sort(),createdAt:serverTimestamp()})}})
 }
 export async function listFriends(db:Firestore,uid:string):Promise<OrbitFriend[]>{const s=await getDocs(query(collection(db,'friendships'),where('uids','array-contains',uid)));return Promise.all(s.docs.map(async row=>{const other=(row.data().uids as string[]).find(x=>x!==uid);if(!other)return null;const p=await getOrbitProfile(db,other);return p?{uid:p.uid,nickname:p.nickname,bio:p.bio||'',roles:p.roles||[],interests:p.interests||[],goal:p.goal||''}:null})).then(x=>x.filter(Boolean) as OrbitFriend[])}
 export async function removeFriend(db:Firestore,uid:string,other:string){await deleteDoc(friendDoc(db,uid,other))}
 export async function createGroup(db:Firestore,uid:string,name:string,fields:Omit<Group,'id'|'ownerId'|'name'|'status'|'createdAt'>){const ref=doc(collection(db,'studyGroups'));const batch=writeBatch(db);batch.set(ref,{ownerId:uid,name:name.trim(),memberIds:[uid],...fields,status:'active',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});batch.set(doc(db,'studyGroups',ref.id,'members',uid),{uid,name:'',role:'owner',status:'active',joinedAt:serverTimestamp()});await batch.commit();await addActivity(db,ref.id,uid,'group_created',ref.id);return ref.id}
-export async function listGroups(db:Firestore,uid:string):Promise<Group[]>{const rows=await getDocs(query(collection(db,'studyGroups'),where('memberIds','array-contains',uid)));return rows.docs.map(s=>({id:s.id,...s.data(),startDate:iso(s.data().startDate),endDate:iso(s.data().endDate)} as Group))}
+export async function listGroups(db:Firestore,uid:string):Promise<Group[]>{
+ const [owned,members]=await Promise.all([
+  getDocs(query(collection(db,'studyGroups'),where('ownerId','==',uid))),
+  getDocs(query(collectionGroup(db,'members'),where('uid','==',uid),where('status','in',['active','invited']))),
+ ])
+ const ownedById=new Map(owned.docs.map(row=>[row.id,row])),ids=new Set(owned.docs.map(row=>row.id))
+ const membershipStatus=new Map<string,'active'|'invited'>()
+ for(const row of members.docs){const parent=row.ref.parent.parent;if(parent){ids.add(parent.id);membershipStatus.set(parent.id,row.data().status as 'active'|'invited')}}
+ const rows=await Promise.all([...ids].map(async id=>ownedById.get(id)||await getDoc(doc(db,'studyGroups',id))))
+ return rows.filter(row=>row.exists()).map(row=>({id:row.id,...row.data(),startDate:iso(row.data().startDate),endDate:iso(row.data().endDate),membershipStatus:ownedById.has(row.id)?'active':membershipStatus.get(row.id)} as Group))
+}
 export async function inviteGroupMember(db:Firestore,group:Group,uid:string,name:string){const ref=doc(db,'studyGroups',group.id);await runTransaction(db,async tx=>{const g=await tx.get(ref);if(!g.exists())throw new Error('스터디를 찾을 수 없어요.');const ids=(g.data().memberIds||[]) as string[];if(ids.includes(uid))throw new Error('이미 초대했거나 참여 중인 친구예요.');if(ids.length>=Number(g.data().maxMembers||99))throw new Error('스터디 모집 인원이 가득 찼어요.');tx.set(doc(db,'studyGroups',group.id,'members',uid),{uid,name:userName(name),role:'member',status:'invited',invitedBy:group.ownerId,invitedAt:serverTimestamp()});tx.update(ref,{memberIds:[...ids,uid],updatedAt:serverTimestamp()})})}
 export async function answerGroupInvite(db:Firestore,groupId:string,uid:string,accept:boolean){const batch=writeBatch(db),m=doc(db,'studyGroups',groupId,'members',uid);if(accept)batch.update(m,{status:'active',joinedAt:serverTimestamp()});else{batch.delete(m);const s=await getDoc(doc(db,'studyGroups',groupId));batch.update(doc(db,'studyGroups',groupId),{memberIds:(s.data()?.memberIds||[]).filter((x:string)=>x!==uid),updatedAt:serverTimestamp()})}await batch.commit();if(accept)await addActivity(db,groupId,uid,'group_joined',uid)}
 export async function listMembers(db:Firestore,id:string):Promise<Member[]>{const s=await getDocs(memberCol(db,id));return s.docs.map(x=>({uid:x.id,...x.data()} as Member))}

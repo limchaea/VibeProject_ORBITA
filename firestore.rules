@@ -89,8 +89,8 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/studyGroups/$(groupId)/members/$(request.auth.uid)).data.status in ['active', 'invited'];
     }
     function orbitGroupRootVisible(groupId) {
-      return request.auth != null && request.auth.uid in resource.data.memberIds
-        && orbitCanSeeGroup(groupId);
+      return request.auth != null && (resource.data.ownerId == request.auth.uid
+        || (request.auth.uid in resource.data.memberIds && orbitCanSeeGroup(groupId)));
     }
     function acceptedFriend(a, b) {
       return exists(/databases/$(database)/documents/friendships/$(a + '_' + b))
@@ -135,6 +135,21 @@ service cloud.firestore {
           && request.resource.data.createdAt == resource.data.createdAt
           && request.resource.data.kind == resource.data.kind
           && validRecord();
+        allow delete: if owns(uid);
+      }
+
+      match /jobFitAnalyses/{analysisId} {
+        allow read: if owns(uid);
+        allow create: if owns(uid)
+          && request.resource.data.keys().hasOnly(['recordId','createdAt','model','fingerprint','job','fit','analysis','inputTokens','outputTokens'])
+          && request.resource.data.recordId is int
+          && request.resource.data.createdAt is timestamp
+          && request.resource.data.model is string
+          && request.resource.data.fingerprint is string
+          && request.resource.data.job is map
+          && request.resource.data.fit is map
+          && request.resource.data.analysis is map;
+        allow update: if false;
         allow delete: if owns(uid);
       }
 
@@ -242,7 +257,8 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid in resource.data.uids;
     }
     match /studyGroups/{groupId} {
-      allow read: if orbitGroupRootVisible(groupId);
+      allow get: if orbitGroupRootVisible(groupId);
+      allow list: if request.auth != null && resource.data.ownerId == request.auth.uid;
       allow create: if request.auth != null
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.memberIds == [request.auth.uid]
@@ -264,9 +280,11 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/studyGroups/$(groupId)/members/$(request.auth.uid)).data.status in ['active','invited']);
       allow delete: if false;
       match /members/{memberUid} {
-        allow read: if orbitCanSeeGroup(groupId);
+        allow get: if orbitCanSeeGroup(groupId);
+        allow list: if orbitMember(groupId);
         allow create: if request.auth != null && memberUid == request.auth.uid
           && getAfter(/databases/$(database)/documents/studyGroups/$(groupId)).data.ownerId == request.auth.uid
+          && request.resource.data.uid == memberUid
           && request.resource.data.role == 'owner' && request.resource.data.status == 'active';
         allow create: if request.auth != null && get(/databases/$(database)/documents/studyGroups/$(groupId)).data.ownerId == request.auth.uid
           && request.resource.data.uid == memberUid && request.resource.data.role == 'member' && request.resource.data.status == 'invited'
@@ -308,6 +326,13 @@ service cloud.firestore {
           && request.resource.data.targetId is string && request.resource.data.createdAt is timestamp;
         allow update, delete: if false;
       }
+    }
+
+    // Collection-group membership lookup is filtered to the signed-in user's own active/invited rows.
+    match /{path=**}/members/{memberUid} {
+      allow list: if request.auth != null
+        && resource.data.uid == request.auth.uid
+        && resource.data.status in ['active','invited'];
     }
 
     match /{document=**} {
