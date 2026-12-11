@@ -12,7 +12,7 @@ import zlib
 from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import lru_cache
-from urllib.parse import quote, urljoin, urlsplit, urlunsplit
+from urllib.parse import parse_qs, quote, urlencode, urljoin, urlsplit, urlunsplit
 class PostingFetchError(Exception):
     def __init__(self, message: str, status: int = 422):
         super().__init__(message)
@@ -126,6 +126,25 @@ def _parse_target(url: str) -> _Target:
     if len(target.url) > _MAX_URL:
         raise PostingFetchError(_INVALID_LINK)
     return target
+
+def _canonical_posting_url(url: str) -> str:
+    """Turn JobKorea's mobile app handoff link into its public posting URL."""
+    try:
+        parts = urlsplit(url.strip(' '))
+        if (parts.scheme.lower() != 'https' or (parts.hostname or '').lower() != 'm.jobkorea.co.kr' or
+                parts.path.lower() != '/info/app_down.asp'):
+            return url
+        query = parse_qs(parts.query, keep_blank_values=True, strict_parsing=False)
+        numbers = query.get('Gno', []) + query.get('gno', [])
+        if len(numbers) != 1 or not re.fullmatch(r'\d{1,16}', numbers[0]):
+            return url
+        target = f'https://www.jobkorea.co.kr/Recruit/GI_Read/{numbers[0]}'
+        positions = query.get('positionId', []) + query.get('PositionId', [])
+        if len(positions) == 1 and re.fullmatch(r'[A-Za-z0-9_-]{1,80}', positions[0]):
+            target += '?' + urlencode({'positionId': positions[0]})
+        return target
+    except (ValueError, UnicodeError):
+        return url
 def _public(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
     if not ip.is_global or ip.is_multicast or ip.is_reserved or ip.is_loopback or ip.is_link_local:
         return False
@@ -448,7 +467,7 @@ def _read_robots(target: _Target, deadline: float) -> list[tuple[bool, str]]:
 def fetch_posting(url: str) -> tuple[str, str]:
     """Return (decoded HTML/text, final URL), or a safe Korean PostingFetchError."""
     deadline = time.monotonic() + _TOTAL_TIMEOUT
-    target = _parse_target(url)
+    target = _parse_target(_canonical_posting_url(url))
     policies = {}
     for hop in range(_MAX_REDIRECTS + 1):
         if target.origin not in policies:
