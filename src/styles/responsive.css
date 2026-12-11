@@ -74,15 +74,25 @@
 .modal-footer > .btn { max-width: 100%; white-space: normal; }
 
 @media (max-width: 639px) {
-  .modal-backdrop { padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)); }
+  .modal-backdrop {
+    top: var(--modal-visual-top, 0px);
+    bottom: auto;
+    height: var(--modal-visual-height, 100dvh);
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  }
   .modal-panel {
     width: 100%;
-    max-height: calc(100svh - 20px);
+    max-height: calc(var(--modal-visual-height, 100dvh) - 20px);
     padding: clamp(15px, 4.5vw, 20px);
     border-radius: 15px;
   }
-  @supports (height: 100dvh) {
-    .modal-panel { max-height: calc(100dvh - 20px); }
+  .modal-panel form, .modal-panel .rf-editor { width: 100%; min-width: 0; }
+  .modal-panel :where(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
   }
   .modal-heading { gap: 8px; margin-bottom: clamp(14px, 4vw, 20px); }
   .modal-heading h2 { font-size: clamp(18px, 5.8vw, 23px); line-height: 1.3; }

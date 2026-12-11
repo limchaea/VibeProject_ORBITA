@@ -13,9 +13,22 @@ export function Modal({title,onClose,children}:{title:string;onClose:()=>void;ch
   const prev=document.activeElement as HTMLElement | null
   const old=document.body.style.overflow
   document.body.style.overflow='hidden'
+  const backdrop=panel.current?.parentElement
+  const visualViewport=window.visualViewport
+  const updateViewport=()=>{
+   if(!backdrop)return
+   backdrop.style.setProperty('--modal-visual-height',`${visualViewport?.height??window.innerHeight}px`)
+   backdrop.style.setProperty('--modal-visual-top',`${visualViewport?.offsetTop??0}px`)
+  }
+  updateViewport()
+  visualViewport?.addEventListener('resize',updateViewport)
+  visualViewport?.addEventListener('scroll',updateViewport)
+  window.addEventListener('resize',updateViewport)
   const timer=setTimeout(()=>{
    const f=panel.current?.querySelector<HTMLElement>('input:not([type=checkbox]),textarea,select')
-   ;(f || panel.current)?.focus()
+   const touchViewport=window.matchMedia('(pointer: coarse)').matches||window.innerWidth<=639
+   if(touchViewport)panel.current?.focus({preventScroll:true})
+   else (f || panel.current)?.focus()
   },30)
   function handle(e:KeyboardEvent){
    if(e.key==='Escape')close.current()
@@ -26,7 +39,7 @@ export function Modal({title,onClose,children}:{title:string;onClose:()=>void;ch
    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}
   }
   document.addEventListener('keydown',handle)
-  return ()=>{clearTimeout(timer);document.body.style.overflow=old;document.removeEventListener('keydown',handle);prev?.focus()}
+  return ()=>{clearTimeout(timer);visualViewport?.removeEventListener('resize',updateViewport);visualViewport?.removeEventListener('scroll',updateViewport);window.removeEventListener('resize',updateViewport);document.body.style.overflow=old;document.removeEventListener('keydown',handle);prev?.focus()}
  },[])
  return createPortal(<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close.current()}}>
   <div ref={panel} className="modal-panel" role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1}>
