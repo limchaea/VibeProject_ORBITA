@@ -98,7 +98,7 @@ ORBITA는 개인의 커리어 정보를 중심으로 지원 관리, 일정 관�
 
 # 3. System Architecture
 
-ORBITA는 React 기반 프런트엔드, Firebase 기반 인증 및 데이터 저장소, FastAPI 백엔드, Groq AI API로 구성됩니다.
+ORBITA는 React 기반 프런트엔드, Firebase 기반 인증 및 데이터 저장소, FastAPI 백엔드, Groq AI API로 구성됩니다. 프런트엔드는 Vercel, 백엔드는 Render에 분리 배포하며 Vercel External Rewrite를 통해 동일 출처(`/api/*`) 요청을 백엔드로 전달합니다.
 
 각 계층의 역할을 분리해 사용자 인터페이스, 회원 데이터 관리, 외부 API 통신 및 AI 분석을 처리합니다.
 
@@ -298,7 +298,68 @@ Firestore
 - 스터디 그룹: `studyGroups`
 - 공유 데이터: 그룹 멤버십과 Firestore Security Rules를 통해 접근 제어
 
-## 3-6. Backend API & Development Environment
+## 3-6. Production Deployment Architecture
+
+프런트엔드와 백엔드는 서로 다른 호스팅 환경에 배포합니다.
+
+| 구분 | 서비스 | 주소 및 역할 |
+| --- | --- | --- |
+| Frontend | Vercel | [vibe-project-orbita.vercel.app](https://vibe-project-orbita.vercel.app/) · React + Vite 웹 앱 |
+| Backend | Render | [orbita-backend-oqq9.onrender.com](https://orbita-backend-oqq9.onrender.com) · FastAPI 서버 |
+| API Documentation | Render / FastAPI | [API 문서](https://orbita-backend-oqq9.onrender.com/docs) |
+| AI | Groq API | FastAPI 서버에서 서버 측 요청 |
+| Authentication / Database | Firebase | Firebase Authentication 및 Cloud Firestore |
+
+**Production Request Flow**
+
+```text
+Browser
+   │
+   ▼
+Vercel · React + Vite
+   │  same-origin /api/* request
+   ▼
+vercel.json · External Rewrite
+   │  https://orbita-backend-oqq9.onrender.com/api/*
+   ▼
+Render · FastAPI
+   ├── Firebase ID Token verification
+   ├── Firestore member data access
+   └── Groq API request (when user requests AI analysis)
+```
+
+**Vercel Rewrite**
+
+루트 `vercel.json`에서 `/api/:path*` 요청을 Render의 동일 경로로 전달합니다.
+
+```json
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://orbita-backend-oqq9.onrender.com/api/:path*"
+    }
+  ]
+}
+```
+
+- 기존 프런트엔드 API 클라이언트의 same-origin `/api/...` 요청 구조를 유지합니다.
+- 브라우저에서 사용하는 API 경로를 바꾸지 않고 Vercel이 외부 백엔드로 전달합니다.
+- Vite의 `127.0.0.1:8000` 개발 프록시는 로컬 개발용으로 유지합니다.
+- 실제 운영 환경에서 Authorization 헤더, HTTP 메서드, 요청 본문 전달 및 변경 요청의 미들웨어 호환성은 배포 후 별도 검증이 필요합니다.
+
+**Render Backend Configuration**
+
+- Web Service: `orbita-backend`
+- Runtime: Python 3
+- Build Command: `pip install -r requirements.txt`
+- Start Command: `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`
+- Health Check: `GET /api/health`
+- SQLite 테스트 경로: `ORBITA_DB_PATH=/tmp/orbita/app.db`
+
+Render Free 인스턴스에서 사용하는 `/tmp`는 임시 저장 공간입니다. 서버 재시작 또는 재배포 시 SQLite 데이터가 유지되지 않을 수 있으므로 영속 데이터 저장소로 간주하지 않습니다.
+
+## 3-7. Backend API & Development Environment
 
 **Local Development Flow**
 
@@ -328,7 +389,7 @@ Vite Dev Server
 - Vite `/api/` 프록시를 통해 FastAPI 요청 전달
 - 운영 환경에서는 FastAPI 배포 및 `/api` 연결을 별도로 구성해야 함
 
-## 3-7. Security & Environment Management
+## 3-8. Security & Environment Management
 
 | Area                  | Policy                            |
 | --------------------- | --------------------------------- |
@@ -366,6 +427,8 @@ Firebase Admin SDK와 클라이언트 SDK의 권한 적용 방식은 구분하�
 - 경험 근거가 있는 핵심 강점 관리
 - 대외활동 및 기타 활동 기록
 - 프로젝트별 역할, 기술, 결과 관리
+- 새 경험을 추가할 때 `프로젝트 정보` 입력을 기본으로 표시하고, 작성 방식 탭도 프로젝트 정보를 먼저 배치
+- 경험 추가와 중복되던 경험 목록의 별도 `프로젝트 추가` 버튼 제거
 
 ## 4-3. Applications · 지원 관리
 
@@ -438,6 +501,7 @@ Firebase Admin SDK와 클라이언트 SDK의 권한 적용 방식은 구분하�
 `지원 관리 → 지원 건 추가`
 
 - 공개 채용공고 URL 입력
+- 모바일 JobKorea 앱 전달 링크(`/info/app_down.asp?Gno=...`)는 공고 번호를 확인해 공개 공고 URL로 변환
 - 원문에서 확인한 공고명, 회사, 직무, 마감일 자동 반영
 - 사용자가 이미 입력한 값은 보호
 - 가져온 원문 값은 별도 확인 후 선택적으로 변경
@@ -586,31 +650,43 @@ npm install
 
 ## 9-4. Environment Variables
 
-프로젝트 루트에 `.env` 파일을 생성하고 필요한 값을 입력합니다.
+로컬 개발과 배포 환경의 환경변수는 각각 관리합니다. 실제 변수명과 필수 여부는 저장소의 `.env.example` 및 Firebase 초기화 코드가 기준입니다.
+
+**Local Development · `.env`**
+
+프로젝트 루트에 `.env` 파일을 생성하고 `.env.example`에 정의된 Firebase 웹 설정 및 백엔드 설정을 입력합니다.
 
 ```env
 # Firebase Web Configuration
-# 실제 프로젝트의 .env.example 항목을 기준으로 입력
+# 실제 변수명은 .env.example 및 Firebase 초기화 코드 기준
 
-# Groq API
+# FastAPI / Groq
 GROQ_API_KEY=
 GROQ_MODEL=openai/gpt-oss-120b
-
-# Firebase Admin / Backend
 FIREBASE_PROJECT_ID=
 ```
 
-Firebase 웹 설정은 루트 `.env`에서 읽습니다.
+**Vercel · Frontend Environment Variables**
 
-- `.env`: 실제 환경 설정
-- `.env.example`: 환경변수 입력 항목 안내
-- `.env*`: Git에서 제외
+- Firebase Web SDK 설정값을 Vercel 프로젝트의 Environment Variables에 등록합니다.
+- Vite에서 브라우저로 전달되어야 하는 변수는 프로젝트 코드에서 사용하는 `VITE_` 접두사 이름과 정확히 일치해야 합니다.
+- `VITE_` 변수는 빌드된 브라우저 코드에서 읽을 수 있으므로 비밀 키를 넣지 않습니다.
+- Firebase 웹 설정값은 공개 클라이언트 설정으로 취급하고, 실제 데이터 접근은 Firebase Authentication 및 Firestore Security Rules로 보호합니다.
 
-`GROQ_API_KEY`는 FastAPI 전용이며 `VITE_` 접두사를 붙이지 않습니다.
+**Render · Backend Environment Variables**
 
-`GROQ_MODEL`은 사용 가능한 Groq 모델 ID, `FIREBASE_PROJECT_ID`는 웹 앱이 연결된 Firebase 프로젝트 ID입니다.
+- `GROQ_API_KEY`: Groq API 비밀 키
+- `GROQ_MODEL`: 사용할 Groq 모델 ID (현재 설정값 예: `openai/gpt-oss-120b`)
+- `FIREBASE_PROJECT_ID`: 연결된 Firebase 프로젝트 ID
+- `ORBITA_DB_PATH`: SQLite 파일 경로 (테스트 배포에서는 `/tmp/orbita/app.db`)
+- `PORT`: Render가 실행 환경에서 제공
 
-API 키나 서비스 계정 비밀 키를 README, 소스 코드, 로그에 복사하지 않습니다.
+`GROQ_API_KEY`는 FastAPI 전용이며 `VITE_` 접두사를 붙이지 않습니다. Groq 키는 Vercel의 브라우저 환경변수에 등록하지 않습니다.
+
+- `.env`: 실제 로컬 환경 설정
+- `.env.example`: 환경변수 이름과 입력 안내
+- 실제 `.env` 및 비밀값은 Git에 커밋하지 않습니다.
+- API 키, 토큰, 서비스 계정 비밀 키를 README, 소스 코드, 로그에 복사하지 않습니다.
 
 ## 9-5. Firebase Configuration
 
@@ -649,6 +725,38 @@ Vite 개발 서버는 `/api/` 요청을 `http://127.0.0.1:8000`으로 프록시�
 개발 서버에서 공고·AI 요청을 검증하려면 FastAPI도 실행 중이어야 합니다.
 
 이 설정은 개발 프록시이며, 별도 운영 호스팅에 FastAPI 경로가 자동 배포되는 설정은 아닙니다.
+
+
+## 9-7. Production Deployment
+
+**Frontend · Vercel**
+
+- GitHub 저장소의 `main` 브랜치를 연결해 프런트엔드를 배포합니다.
+- Firebase 웹 설정 환경변수를 등록한 뒤 새 Production Deployment를 생성해야 변경값이 반영됩니다.
+- 루트 `vercel.json`의 External Rewrite가 `/api/*` 요청을 Render 백엔드로 전달합니다.
+
+**Backend · Render**
+
+- 저장소 루트를 Root Directory로 사용합니다.
+- Build Command: `pip install -r requirements.txt`
+- Start Command: `uvicorn backend.main:app --host 0.0.0.0 --port $PORT`
+- 서버 환경변수는 Render 서비스의 Environment에서 관리합니다.
+
+**Health Check**
+
+```bash
+curl -i https://orbita-backend-oqq9.onrender.com/api/health
+```
+
+확인된 응답:
+
+```json
+{
+  "ok": true
+}
+```
+
+위 응답은 Render 백엔드의 Health API가 HTTP 200으로 응답한 결과입니다. Vercel을 경유한 운영 API 요청, 로그인, Firestore 읽기·쓰기 및 Groq 통합 분석의 성공을 의미하지는 않습니다.
 
 ---
 
@@ -802,6 +910,62 @@ Study Groups와 Shared Calendar에서 같은 권한 오류가 발생한 원인�
 
 Groq 호출은 명시적인 사용자 동작에서만 실행하고 실패 시 기존 저장 분석을 유지합니다.
 
+
+## 14-6. Render 배포 시 SQLite 경로 권한 오류
+
+**문제**
+
+Render에서 FastAPI 시작 중 SQLite 데이터베이스를 `/workspace/data/app.db`에 생성하려다 `PermissionError: [Errno 13] Permission denied: '/workspace'`가 발생했습니다.
+
+**원인 및 조치**
+
+기본 데이터 경로에 쓰기 권한이 없어 서버 시작이 중단됐습니다. 테스트 배포에서는 Render 환경변수 `ORBITA_DB_PATH`를 `/tmp/orbita/app.db`로 지정해 서버가 임시 경로를 사용하도록 변경했습니다.
+
+**주의사항**
+
+`/tmp`는 영속 저장소가 아니므로 재시작 및 재배포 후 SQLite 데이터가 사라질 수 있습니다. 현재 설정은 서버 실행 및 연결 테스트 목적이며 지속적인 데이터 보존을 보장하지 않습니다.
+
+## 14-7. Vercel Firebase 환경변수 누락
+
+로그인 화면에서 `Firebase 설정을 확인해 주세요. .env 파일의 프로젝트 값을 입력해 주세요.` 메시지가 표시된 경우, 로컬 `.env`와 Vercel Production 환경변수는 별개이므로 Vercel에 Firebase 웹 설정을 등록해야 합니다.
+
+- 변수명은 Firebase 초기화 코드 및 `.env.example`과 정확히 일치해야 합니다.
+- Vite에서 사용하는 클라이언트 변수는 코드에 정의된 `VITE_` 접두사를 유지해야 합니다.
+- Firebase 웹 설정값은 클라이언트에 노출될 수 있으므로 비밀 키로 취급하지 않습니다.
+- 환경변수 등록 후 새 Production Deployment가 필요합니다.
+
+환경변수 등록만으로 로그인 성공이 검증되는 것은 아니며, 실제 로그인 및 Firestore 접근을 별도로 확인해야 합니다.
+
+## 14-8. Vercel에서 Render API Rewrite
+
+운영 환경의 `/api/*` 요청을 Render로 전달하기 위해 루트 `vercel.json`에 External Rewrite를 추가했습니다. JSON 파싱과 `npm run build`는 통과했습니다.
+
+Render의 `GET /api/health`는 직접 호출에서 HTTP 200 및 `{"ok": true}`를 반환했습니다. 다만 Vercel 도메인을 경유한 `/api/health` 요청과 인증이 필요한 변경 요청의 헤더·본문 전달은 별도 확인이 필요합니다.
+
+## 14-9. 모바일 JobKorea 앱 링크에서 공고 정보를 읽지 못함
+
+**문제**
+
+모바일 JobKorea 링크가 일반 공고 주소가 아니라 `https://m.jobkorea.co.kr/info/app_down.asp?Gno=...&positionId=...` 형식으로 입력될 수 있습니다. 이 주소는 실제 공고 페이지가 아닌 앱 실행 안내 경로이므로 그대로 파서에 전달하면 공고 정보를 찾지 못할 수 있습니다.
+
+**조치**
+
+백엔드 `backend/posting_fetch.py`에서 HTTPS, 호스트 `m.jobkorea.co.kr`, 경로 `/info/app_down.asp`가 정확히 일치하는 경우에만 `Gno`를 검증해 `https://www.jobkorea.co.kr/Recruit/GI_Read/{Gno}` 형식의 공개 공고 주소로 변환합니다. 형식이 유효한 `positionId`가 하나 있을 때는 함께 보존합니다. 그 뒤 기존 공개 페이지 조회와 파싱 흐름을 사용합니다. 다른 호스트·경로는 이 변환을 적용하지 않습니다.
+
+이 변경은 `9c47f65` 커밋으로 `main`에 푸시됐습니다. 모바일 앱 링크 변환 코드가 반영된 것과 운영 사이트에서 공고 원문을 끝까지 읽어 분석하는 것은 별개입니다. **Vercel → Render 운영 경유를 포함한 모바일 전체 흐름은 아직 확인되지 않았습니다.**
+
+## 14-10. 모바일 팝업 폭 잘림 및 버튼 배치
+
+공통 모달의 `width: 100%` 계산에 테두리와 좌우 padding이 추가되어 작은 화면에서 실제 팝업 폭이 화면을 넘을 수 있었습니다. 모달을 `border-box`로 계산하고, 긴 제목·URL 줄바꿈, 작은 화면 버튼 배치와 화면 높이별 스크롤을 보완했습니다. 모바일의 팝업 설명과 버튼 글자 크기를 10px로 통일하고 버튼 굵기도 지정했습니다.
+
+레이아웃 CSS 변경은 `9cce9c8`로 `main`에 푸시됐습니다. CSS 정적 검사는 통과했지만, 실제 휴대전화 및 인앱 브라우저에서의 시각 확인은 별도 검증 항목입니다.
+
+## 14-11. 경험 추가 팝업에서 프로젝트 입력을 먼저 표시
+
+새 경험 추가 시 `프로젝트 정보`를 기본 선택하고 작성 방식 버튼을 `프로젝트 정보` → `STAR 기록` 순서로 배치했습니다. 경험 목록의 중복 `프로젝트 추가` 버튼은 제거했으며, 기존 경험 편집은 저장된 프로젝트 데이터가 있을 때 프로젝트 입력을 표시합니다.
+
+변경은 `c0416be`로 `main`에 푸시됐습니다. 실제 브라우저에서 팝업을 열어 확인하는 검증은 아직 필요합니다.
+
 ---
 
 # 15. Next Steps
@@ -812,36 +976,44 @@ Groq 호출은 명시적인 사용자 동작에서만 실행하고 실패 시 �
 
 1. 수정한 Firestore 규칙을 Firebase에 배포한 뒤 Friends, 친구 수락, Study Groups, Shared Calendar를 실제 두 계정으로 확인합니다.
 2. 공개 닉네임 보정과 친구 화면 반영을 실제 연결 계정으로 확인합니다.
-3. 운영 환경에서 `/api`와 FastAPI 연결을 확인하고 JobKorea 공개 공고 링크 한 건으로 자동 입력 전체 흐름을 검증합니다. 실제 HTTP 상태와 본문이 확인되기 전에는 원인 해결로 기록하지 않습니다.
-4. 실제 로그인 계정으로 FastAPI → Firebase 회원 자료 조회 → Groq 단일 통합 분석 → Firestore 저장·재조회 → 프런트엔드 표시까지 한 번 검증합니다. 규칙 기반 Job Fit 점수와 Firebase의 기존 기능이 유지되는지도 확인합니다.
-5. 포트폴리오 파일·이미지 업로드는 별도 후속 작업으로 설계합니다. 저장소·파일 크기·권한 정책이 정해지기 전에는 구현된 것으로 간주하지 않습니다.
+3. Vercel 도메인의 `/api/health`를 호출해 Vercel External Rewrite를 통한 Render 연결을 확인합니다.
+4. 실제 로그인 계정으로 Firebase Authentication 및 Firestore 읽기·쓰기 흐름을 검증합니다.
+5. 모바일 JobKorea 앱 링크와 일반 공고 URL 각각 한 건으로 Vercel → Render → 공고 파싱 → 프런트엔드 반영 전체 흐름을 확인합니다.
+6. 실제 로그인 계정으로 FastAPI → Firebase ID Token 검증 → 회원 자료 조회 → Groq 분석 → Firestore 저장·재조회 → 프런트엔드 표시까지 검증합니다.
+7. 포트폴리오 파일·이미지 업로드는 별도 후속 작업으로 설계합니다. 저장소·파일 크기·권한 정책이 정해지기 전에는 구현된 것으로 간주하지 않습니다.
 
 ---
 
 # 16. Current Verification Status
 
-| Item                                     | Status                               |
-| ---------------------------------------- | ------------------------------------ |
-| Python 3.15.2 및 프로젝트 `.venv`        | 준비 완료                            |
-| 백엔드 의존성                            | 준비 완료                            |
-| Groq 직접 호출                           | `openai/gpt-oss-120b` 실제 응답 확인 |
-| 프런트엔드 Production Build              | 성공                                 |
-| TypeScript 검사                          | 최신 코드 기준 통과                  |
-| `git diff --check`                       | 변경 파일 통과                       |
-| Firebase 규칙 배포                       | 미검증                               |
-| Friends 및 Study Groups 실제 데이터 흐름 | 미검증                               |
-| Shared Calendar 실제 권한 검증           | 미검증                               |
-| 운영 JobKorea 조회                       | 미검증                               |
-| 전체 Groq 분석 및 Firestore 저장 흐름    | 미검증                               |
+| Item | Status |
+| --- | --- |
+| FastAPI Render 서비스 배포 및 실행 | 완료 |
+| Render `/api/health` 직접 호출 | HTTP 200 · `{"ok": true}` 확인 |
+| FastAPI `/docs` API 문서 노출 | 확인 |
+| Render SQLite 경로 권한 오류 조치 | `/tmp/orbita/app.db` 설정 적용 |
+| Vercel `vercel.json` External Rewrite 추가 | 완료 |
+| `vercel.json` 파싱 및 `npm run build` | 통과 |
+| Vercel Production 환경변수 등록 | Firebase 설정 등록 진행 |
+| Vercel Production 재배포 | 배포 선택/진행, 최종 완료 상태 확인 필요 |
+| Vercel 도메인 경유 `/api/health` | 미검증 |
+| Firebase 실제 로그인 및 Firestore 읽기·쓰기 | 미검증 |
+| Vercel → Render 공고 URL 등록 | 미검증 |
+| JobKorea 모바일 앱 전달 링크 정규화 코드 | `9c47f65` main 푸시 완료 · 운영 전체 흐름 미검증 |
+| 모바일 팝업 반응형 CSS | `9cce9c8` main 푸시 완료 · 실기기 시각 확인 미검증 |
+| 경험 추가 팝업 프로젝트 정보 기본 선택 | `c0416be` main 푸시 완료 · 브라우저 확인 미검증 |
+| Groq 직접 API 호출 | 이전 최소 요청에서 실제 응답 확인 |
+| 전체 Groq 분석 및 Firestore 저장 흐름 | 미검증 |
 
-**Additional Notes**
+**Verification Notes**
 
-- 프런트엔드 production build는 최신 OUR ORBIT·닉네임 변경을 포함해 성공했습니다.
-- Vite가 대형 JavaScript 번들 경고를 출력하지만 빌드는 완료됩니다.
-- `git diff --check`는 변경 파일 검사를 통과했으며 줄바꿈 변환 안내만 출력됩니다.
-- Firebase CLI가 현재 개발 환경에서 확인되지 않아 Firestore 규칙·인덱스 배포 및 실제 데이터 흐름은 미검증입니다.
-- 규칙 배포 후 친구·스터디 화면을 다시 확인해야 합니다.
-- 운영 JobKorea 조회와 전체 Groq 분석 저장 흐름은 아직 검증되지 않았습니다.
+- Render 백엔드의 Health API는 직접 호출에서 HTTP 200과 `{"ok": true}`를 반환했습니다.
+- FastAPI `/docs`에서 `/api/health`, 인증, 워크스페이스, 기록, 공고 등록, 메모, 포트폴리오, Job Fit 관련 경로가 노출되는 것을 확인했습니다. 문서에 경로가 표시되는 것만으로 각 기능의 정상 동작이 검증된 것은 아닙니다.
+- Vercel의 `vercel.json` External Rewrite 설정은 추가됐고 JSON 파싱 및 프런트엔드 빌드 검사를 통과했습니다.
+- Vercel에서 Render로 전달되는 실제 운영 요청은 아직 확인이 필요합니다.
+- Firebase 환경변수는 Vercel Production에 등록했으나, 실제 로그인 및 회원별 Firestore 접근 성공 여부는 별도로 검증해야 합니다.
+- Render Free의 `/tmp` SQLite 경로는 임시 저장 공간입니다. 운영 데이터의 지속 저장을 보장하지 않습니다.
+- Groq 최소 직접 호출 성공과 전체 Job Fit 분석 파이프라인 성공은 구분합니다.
 
 ---
 
