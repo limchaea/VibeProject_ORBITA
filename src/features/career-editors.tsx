@@ -88,7 +88,7 @@ export function ExperienceEditor({ record, skills, save, remove, onClose, onNoti
   skills: RecordItem[]; project?: boolean
 }) {
   const data = record?.data || {}
-  const [projectView, setProjectView] = useState(project || !!data.projectRole || !!data.tools)
+  const [projectView, setProjectView] = useState(project || !record || !!data.projectRole || !!data.tools)
   const [form, setForm] = useState({ title: record?.title || '', date: text(data.date).slice(0, 10), situation: text(data.situation),
     task: text(data.task), action: text(data.action), result: text(data.result), skillIds: skillIds(data.skillIds),
     projectRole: text(data.projectRole), tools: text(data.tools) })
@@ -116,8 +116,8 @@ export function ExperienceEditor({ record, skills, save, remove, onClose, onNoti
       <EditField label="경험 날짜" value={form.date} onChange={value => set('date', value)} type="date" error={errors.date} />
     </div>
     <div className="project-view-switch" role="group" aria-label="경험 작성 방식">
-      <button type="button" aria-pressed={!projectView} onClick={() => setProjectView(false)}><Icon name="book" size={15}/>STAR 기록</button>
       <button type="button" aria-pressed={projectView} onClick={() => setProjectView(true)}><Icon name="layers" size={15}/>프로젝트 정보</button>
+      <button type="button" aria-pressed={!projectView} onClick={() => setProjectView(false)}><Icon name="book" size={15}/>STAR 기록</button>
     </div>
     {projectView ? <section className="project-facts">
       <div className="project-section-heading"><span className="eyebrow">PROJECT BRIEF</span><h3>프로젝트 정보</h3></div>

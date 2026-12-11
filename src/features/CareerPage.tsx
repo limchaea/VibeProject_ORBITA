@@ -151,8 +151,7 @@ export default function CareerPage({ profile, records, save, remove, updateProfi
       {tab === option.id && (tab === 'profile' ? <ProfilePanel profile={profile} experienceCount={experiences.length} skillCount={skills.length} onEdit={() => setEditor({ kind: 'profile' })} onSwitch={next => {
         setTab(next); tabsRef.current[TABS.findIndex(item => item.id === next)]?.focus()
       }} /> : tab === 'portfolio' ? <PortfolioPanel experiences={experiences}/> : tab === 'activity' ? <ExtraRecords embedded kind="activity" {...{profile,records,save,remove,updateProfile}} /> : tab === 'strengths' ? <ExtraRecords embedded kind="strength" {...{profile,records,save,remove,updateProfile}} /> : tab === 'experience' ? <>
-        <div className="rf-panel-heading"><div><h2>Experiences <span className="rf-count">{experiences.length}</span></h2><p>STAR 기록과 프로젝트의 역할·기술·결과를 모아 보세요.</p></div>
-          <FeatureButton icon="plus" onClick={()=>setEditor({kind:'experience',project:true})}>프로젝트 추가</FeatureButton></div>
+        <div className="rf-panel-heading"><div><h2>Experiences <span className="rf-count">{experiences.length}</span></h2><p>STAR 기록과 프로젝트의 역할·기술·결과를 모아 보세요.</p></div></div>
         <ExperiencePanel experiences={experiences} skills={skills} onOpen={openExperience} onAdd={() => setEditor({ kind: 'experience' })} />
       </> : <>
         <div className="rf-panel-heading"><div><h2>Skills <span className="rf-count">{skills.length}</span></h2><p>직접 설정한 숙련 상태를 보고, 각 역량을 활용한 경험을 확인하세요.</p></div></div>
