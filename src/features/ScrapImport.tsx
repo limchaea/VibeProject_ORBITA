@@ -94,11 +94,11 @@ export function ScrapImport({ records, profile, existing, refresh, onClose, onSa
     } finally { lock.current = false; if (alive.current) setSaving(false) }
   }
   return <Modal title="스크랩 공고 가져오기" onClose={() => { if (!lock.current) onClose() }}>
-    <div className="scrap-dialog rf-editor" aria-busy={saving}>
-      <p className="scrap-lead">구직 사이트의 <b>스크랩 목록을 선택해 복사</b>한 뒤 붙여넣어 보세요. 목록의 링크를 인식하지 못하면 개별 공고 주소를 입력해 주세요.</p>
-      <div className="scrap-step"><span className="eyebrow">{rows.length ? '02 / 02' : '01 / 02'}</span>
+    <div className="scrapDialog rfEditor" aria-busy={saving}>
+      <p className="scrapLead">구직 사이트의 <b>스크랩 목록을 선택해 복사</b>한 뒤 붙여넣어 보세요. 목록의 링크를 인식하지 못하면 개별 공고 주소를 입력해 주세요.</p>
+      <div className="scrapStep"><span className="eyebrow">{rows.length ? '02 / 02' : '01 / 02'}</span>
         <h3>{rows.length ? '등록할 공고 확인' : '스크랩 링크 입력'}</h3></div>
-      {!rows.length ? <div className="field rf-field"><label htmlFor="scrap-urls">공고 링크 목록</label>
+      {!rows.length ? <div className="field rfField"><label htmlFor="scrap-urls">공고 링크 목록</label>
         <textarea id="scrap-urls" rows={5} value={source} maxLength={22000} spellCheck={false}
           aria-invalid={Boolean(error)} aria-describedby="scrap-help scrap-alert"
           placeholder={'스크랩 목록 또는 공고 링크 붙여넣기'}
@@ -121,19 +121,19 @@ export function ScrapImport({ records, profile, existing, refresh, onClose, onSa
         <small id="scrap-help">한 줄에 링크 하나씩, 최대 10개까지 입력해요. 이미 저장한 링크는 건너뛰어요.</small>
         {pasteNote && <small role="status">{pasteNote}</small>}
       </div> : <>
-        <p className="scrap-help" role="status">{busy ? `확인 중 ${rows.filter(r => r.state !== 'pending').length} / ${rows.length}`
+        <p className="scrapHelp" role="status">{busy ? `확인 중 ${rows.filter(r => r.state !== 'pending').length} / ${rows.length}`
           : `링크 ${rows.length}개 확인 · ${selected.length}개 선택`}{dupes > 0 && ` · 입력 중복 ${dupes}개 제외`}</p>
-        <div className="scrap-results">{rows.map(row => <label className="scrap-result" key={row.url}>
+        <div className="scrapResults">{rows.map(row => <label className="scrapResult" key={row.url}>
           <input type="checkbox" checked={row.selected} disabled={saving || !!saved || row.state === 'pending' || row.state === 'existing'}
             onChange={e => patch(row.url, {selected: e.target.checked})}/>
           <span><strong>{row.fields.title || row.fields.role || new URL(row.url).hostname}</strong>
-            <small className="scrap-origin" title={row.url}>{row.url}</small><small>{row.message}</small>
+            <small className="scrapOrigin" title={row.url}>{row.url}</small><small>{row.message}</small>
             {row.state === 'ready' && <FitTag fit={analyzeFit(row.fields,profile,records)}/>}
             {row.state === 'error' && <em>선택하면 링크만 등록해요. 공고 요건을 입력하면 적합도를 비교할 수 있어요.</em>}</span></label>)}</div>
-        {!busy && <p className="scrap-help">마감일이 있는 공고는 저장하면 캘린더에도 표시돼요.</p>}
+        {!busy && <p className="scrapHelp">마감일이 있는 공고는 저장하면 캘린더에도 표시돼요.</p>}
       </>}
-      <div id="scrap-alert" role="alert">{error && <p className="rf-error-note">{error}</p>}</div>
-      <div className="modal-footer">{rows.length ? <>
+      <div id="scrap-alert" role="alert">{error && <p className="rfErrorNote">{error}</p>}</div>
+      <div className="modalFooter">{rows.length ? <>
         {busy ? <button type="button" className="btn" onClick={stop}>조회 중단</button>
           : <button type="button" className="btn" disabled={saving || !!saved} onClick={() => {setRows([]);setError('')}}>링크 다시 입력</button>}
         <button type="button" className="btn primary" disabled={busy || saving || !selected.length} onClick={() => void save()}>
@@ -141,7 +141,7 @@ export function ScrapImport({ records, profile, existing, refresh, onClose, onSa
         : <><button type="button" className="btn" onClick={onClose}>취소</button>
           <button type="button" className="btn primary" onClick={() => void inspect()}>공고 확인하기<Icon name="arrow" size={14}/></button></>}
       </div>
-      <p className="scrap-foot"><Icon name="info" size={13}/>링크를 가져오는 방식이며, 사이트 계정과 자동 동기화되지는 않아요.</p>
+      <p className="scrapFoot"><Icon name="info" size={13}/>링크를 가져오는 방식이며, 사이트 계정과 자동 동기화되지는 않아요.</p>
     </div>
   </Modal>
 }

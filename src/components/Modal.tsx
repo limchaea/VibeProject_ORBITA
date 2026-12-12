@@ -41,10 +41,10 @@ export function Modal({title,onClose,children}:{title:string;onClose:()=>void;ch
   document.addEventListener('keydown',handle)
   return ()=>{clearTimeout(timer);visualViewport?.removeEventListener('resize',updateViewport);visualViewport?.removeEventListener('scroll',updateViewport);window.removeEventListener('resize',updateViewport);document.body.style.overflow=old;document.removeEventListener('keydown',handle);prev?.focus()}
  },[])
- return createPortal(<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close.current()}}>
-  <div ref={panel} className="modal-panel" role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1}>
-   <div className="modal-heading"><div><span className="eyebrow">{APP_NAME} WORKSPACE</span><h2 id={id}>{title}</h2></div>
-    <button className="icon-btn" onClick={()=>close.current()} aria-label="닫기"><Icon name="x"/></button></div>
+ return createPortal(<div className="modalBackdrop" onMouseDown={e=>{if(e.target===e.currentTarget)close.current()}}>
+  <div ref={panel} className="modalPanel" role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1}>
+   <div className="modalHeading"><div><span className="eyebrow">{APP_NAME} WORKSPACE</span><h2 id={id}>{title}</h2></div>
+    <button className="iconBtn" onClick={()=>close.current()} aria-label="닫기"><Icon name="x"/></button></div>
    {children}
   </div>
  </div>,document.body)

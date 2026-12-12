@@ -31,9 +31,9 @@ function historyEntries(history: unknown) {
 }
 function History({ history }: { history: unknown }) {
   const entries = historyEntries(history).reverse()
-  return <section className="rf-history"><h3>단계 이력</h3>
+  return <section className="rfHistory"><h3>단계 이력</h3>
     {entries.length ? <ol>{entries.map((entry, index) => <li key={`${entry.at}-${entry.to}-${index}`}>
-      <span className="rf-history-mark" />
+      <span className="rfHistoryMark" />
       <div>{entry.from && <><span>{entry.from}</span> <span aria-label="에서 다음 단계로">→</span> </>}<strong>{entry.to}</strong></div>
       {dateLabel(entry.at, true) && <time dateTime={entry.at}>{historyDate(entry.at)}</time>}
     </li>)}</ol> : <p>아직 저장된 단계 이력이 없어요.</p>}
@@ -102,15 +102,15 @@ export function ApplicationEditor({ record, records, initialStage, roles, educat
     <PostingLinkField form={form} lookup={lookup} change={url => set('url', url)} error={errors.url}
       retry={retry} cancel={cancel} apply={set}/>
     <EditField label="공고명" value={form.title} onChange={value => set('title', value)} placeholder="예: 서비스 기획 신입 채용" maxLength={120} error={errors.title} />
-    <div className="form-grid rf-form-grid">
+    <div className="formGrid rfFormGrid">
       <EditField label="회사명" value={form.company} onChange={value => set('company', value)} maxLength={100} placeholder="예: 회사 또는 조직 이름" />
       <EditField label="지원 직무" value={form.role} onChange={value => set('role', value)} maxLength={80} placeholder="예: 서비스 기획자" />
     </div>
-    {roles.length > 0 && <div className="rf-picks"><span>희망 직무에서 선택</span>{roles.map(role => <button type="button" className="rf-tag" key={role} aria-pressed={form.role === role} onClick={() => set('role', role)}>{role}</button>)}</div>}
+    {roles.length > 0 && <div className="rfPicks"><span>희망 직무에서 선택</span>{roles.map(role => <button type="button" className="rfTag" key={role} aria-pressed={form.role === role} onClick={() => set('role', role)}>{role}</button>)}</div>}
     <EditField label="지원 단계" value={form.stage} onChange={value => set('stage', getStage(value))} options={STAGES} required />
-    <details className="fit-requirements" open={form.stage === '관심 공고' || undefined}>
+    <details className="fitRequirements" open={form.stage === '관심 공고' || undefined}>
       <summary>공고 요건 · 역량 적합도</summary>
-      <div className="form-grid rf-form-grid">
+      <div className="formGrid rfFormGrid">
         <EditField label="고용 형태" value={form.employmentType} onChange={v=>set('employmentType',v)} maxLength={80} placeholder="예: 정규직, 인턴"/>
         <EditField label="근무 지역" value={form.location} onChange={v=>set('location',v)} maxLength={120} placeholder="예: 서울, 원격"/>
         <EditField label="경력 조건" value={form.experienceCondition} onChange={v=>set('experienceCondition',v)} maxLength={240} placeholder="예: 신입, 경력 3년 이상"/>
@@ -128,8 +128,8 @@ export function ApplicationEditor({ record, records, initialStage, roles, educat
         : form,{roles},records)}/>
       {record && <AIJobAnalysis recordId={record.id} job={{title:form.title,company:form.company,role:form.role,employmentType:form.employmentType,location:form.location,experienceCondition:form.experienceCondition,responsibilities:form.responsibilities,requiredSkills:form.requiredSkills,preferredSkills:form.preferredSkills,technologies:form.technologies,jobDescription:form.jobDescription,deadline:form.deadline}} fit={analyzeFit(form,{roles},records)} profile={{roles,education:education||'',career:career||''}} records={records}/>}
     </details>
-    <div className="rf-editor-divider"><h3>지원 일정</h3><p>마감과 면접 일정은 저장하면 HOME 캘린더에 반영돼요.</p></div>
-    <div className="form-grid rf-form-grid">
+    <div className="rfEditorDivider"><h3>지원 일정</h3><p>마감과 면접 일정은 저장하면 HOME 캘린더에 반영돼요.</p></div>
+    <div className="formGrid rfFormGrid">
       <EditField label="지원일" value={form.applied} onChange={value => set('applied', value)} type="date" error={errors.applied} />
       <EditField label="마감일" value={form.deadline} onChange={value => set('deadline', value)} type="date" error={errors.deadline} />
       <EditField label="면접일" value={form.interviewDay} onChange={value => set('interviewDay', value)} type="date" error={errors.interviewDay} />

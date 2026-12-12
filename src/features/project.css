@@ -1,8 +1,8 @@
-.project-view-switch {display:flex; gap:4px; padding:4px; background:var(--color-surface-2); border:1px solid var(--color-border); border-radius:var(--radius-sm);}
-.project-view-switch button {flex:1; display:flex; align-items:center; justify-content:center; gap:7px; padding:9px 6px; font-size:13px; color:var(--color-muted); border-radius:6px;}
-.project-view-switch button[aria-pressed=true] {background:var(--color-surface); color:var(--color-primary-strong); box-shadow:var(--shadow-sm); font-weight:600;}
-.project-facts {display:grid; gap:12px; padding:16px; background:linear-gradient(110deg,var(--tile-tint-1),var(--tile-tint-2)); border-radius:var(--radius-md);}
-.project-section-heading .eyebrow {color:var(--color-primary-strong); font-size:9px;}
-.project-section-heading h3 {font-size:17px; margin-top:4px;}
-.rf-project-meta {display:flex; align-items:center; gap:6px; font-size:12px; color:var(--color-primary-strong); overflow-wrap:anywhere;}
-@media(max-width:550px){.rf-career .rf-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;}.rf-career .rf-tabs button{border-radius:8px;}.rf-career .rf-tabs button[aria-selected=true]::after{display:none;}.rf-career .rf-panel-heading{align-items:flex-start;}.project-facts{padding:12px;}}
+.projectViewSwitch {display:flex; gap:4px; padding:4px; background:var(--color-surface-2); border:1px solid var(--color-border); border-radius:var(--radius-sm);}
+.projectViewSwitch button {flex:1; display:flex; align-items:center; justify-content:center; gap:7px; padding:9px 6px; font-size:13px; color:var(--color-muted); border-radius:6px;}
+.projectViewSwitch button[aria-pressed=true] {background:var(--color-surface); color:var(--color-primary-strong); box-shadow:var(--shadow-sm); font-weight:600;}
+.projectFacts {display:grid; gap:12px; padding:16px; background:linear-gradient(110deg,var(--tile-tint-1),var(--tile-tint-2)); border-radius:var(--radius-md);}
+.projectSectionHeading .eyebrow {color:var(--color-primary-strong); font-size:9px;}
+.projectSectionHeading h3 {font-size:17px; margin-top:4px;}
+.rfProjectMeta {display:flex; align-items:center; gap:6px; font-size:12px; color:var(--color-primary-strong); overflow-wrap:anywhere;}
+@media(max-width:550px){.rfCareer .rfTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;}.rfCareer .rfTabs button{border-radius:8px;}.rfCareer .rfTabs button[aria-selected=true]::after{display:none;}.rfCareer .rfPanelHeading{align-items:flex-start;}.projectFacts{padding:12px;}}

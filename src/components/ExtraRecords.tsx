@@ -30,21 +30,21 @@ export function ExtraRecords({ kind, records, save, remove, embedded = false }: 
     {!embedded && <PageTitle title={name}
       sub={isStrength ? '나를 설명하는 강점을 구체적인 경험과 연결하세요.' : '교육, 자격증, 대외활동을 분류하고 참여 기간까지 기록하세요.'}
       action={<button className="btn primary" onClick={() => setEdit('new')}><Icon name="plus" size={16} />{isStrength ? '강점' : '활동'} 추가</button>} />}
-    <div className="section-label">{isStrength ? 'CORE STRENGTHS' : 'ACTIVITY LOG'}<span>{visible.length}개의 기록</span>
-      {embedded && <button type="button" className="btn primary activity-add-button" onClick={() => setEdit('new')}><Icon name="plus" size={15} />{isStrength ? '강점 추가' : '활동 추가'}</button>}
+    <div className="sectionLabel">{isStrength ? 'CORE STRENGTHS' : 'ACTIVITY LOG'}<span>{visible.length}개의 기록</span>
+      {embedded && <button type="button" className="btn primary activityAddButton" onClick={() => setEdit('new')}><Icon name="plus" size={15} />{isStrength ? '강점 추가' : '활동 추가'}</button>}
     </div>
-    {!isStrength && <div className="activity-tabs" role="tablist" aria-label="활동 분류">
+    {!isStrength && <div className="activityTabs" role="tablist" aria-label="활동 분류">
       {['all', ...ACTIVITY_CATEGORIES].map(category => {
         const count = category === 'all' ? list.length : list.filter(item => item.data.category === category).length
         return <button type="button" role="tab" aria-selected={activityTab === category} className={activityTab === category ? 'active' : ''}
           key={category} onClick={() => setActivityTab(category)}>{CATEGORY_LABELS[category]}<small>{count}</small></button>
       })}
     </div>}
-    <div className="extra-grid">{visible.map(record => <button className="tile extra-record" key={record.id} onClick={() => setEdit(record)}>
-      <div className={`section-icon ${isStrength ? 'purple' : 'green'}`}><Icon name={isStrength ? 'sparkles' : 'flag'} /></div>
+    <div className="extraGrid">{visible.map(record => <button className="tile extraRecord" key={record.id} onClick={() => setEdit(record)}>
+      <div className={`sectionIcon ${isStrength ? 'purple' : 'green'}`}><Icon name={isStrength ? 'sparkles' : 'flag'} /></div>
       <small>{isStrength ? '나의 강점' : CATEGORY_LABELS[record.data.category || '기타'] || record.data.category}</small>
       <h2>{record.title}</h2><p>{record.data.description || '설명을 추가해 주세요.'}</p>
-      <div className="extra-record-foot">{isStrength ? `연결된 경험 ${record.data.experienceIds?.length || 0}개` : activityDates(record)}<Icon name="edit" size={14} /></div>
+      <div className="extraRecordFoot">{isStrength ? `연결된 경험 ${record.data.experienceIds?.length || 0}개` : activityDates(record)}<Icon name="edit" size={14} /></div>
     </button>)}</div>
     {!visible.length && <section className="tile"><Empty
       text={isStrength ? '아직 등록한 Core Strengths가 없어요.' : activityTab === 'all' ? '아직 등록한 활동이 없어요.' : `아직 ${CATEGORY_LABELS[activityTab]} 기록이 없어요.`}
@@ -81,7 +81,7 @@ function ExtraEditor({ item, kind, initialCategory, records, save, remove, onClo
         <label className="field">활동 분류<select value={category} onChange={event => setCategory(event.target.value)}>
           {ACTIVITY_CATEGORIES.map(value => <option key={value}>{value}</option>)}
         </select></label>
-        <div className="form-grid">
+        <div className="formGrid">
           <label className="field">{category === '자격증' ? '취득일' : '시작일'}
             <input required type="date" value={startDate} onChange={event => setStartDate(event.target.value)} />
           </label>
@@ -94,8 +94,8 @@ function ExtraEditor({ item, kind, initialCategory, records, save, remove, onClo
       <label className="field">{kind === 'strength' ? '강점의 근거' : '내용 및 성과'}
         <textarea rows={4} value={description} onChange={event => setDesc(event.target.value)} />
       </label>
-      {kind === 'strength' && <fieldset className="form-fieldset"><legend>연결할 경험</legend>
-        {experiences.length ? experiences.map(record => <label className="check-label" key={record.id}>
+      {kind === 'strength' && <fieldset className="formFieldset"><legend>연결할 경험</legend>
+        {experiences.length ? experiences.map(record => <label className="checkLabel" key={record.id}>
           <input type="checkbox" checked={ids.includes(record.id)} onChange={() => setIds(ids.includes(record.id) ? ids.filter(id => id !== record.id) : [...ids, record.id])} />{record.title}
         </label>) : <p className="muted">경험 보관함에 먼저 경험을 등록해 주세요.</p>}
       </fieldset>}

@@ -4,7 +4,7 @@ import type { Navigate, Workspace } from '../lib/types'
 
 /* Original orbital linework, drawn for the profile overview rather than embedding the reference. */
 function OrbitalField() {
-  return <svg className="orbital-field" viewBox="0 0 240 190" aria-hidden="true" focusable="false">
+  return <svg className="orbitalField" viewBox="0 0 240 190" aria-hidden="true" focusable="false">
     <g fill="none" stroke="white" strokeWidth="1">
       <circle cx="142" cy="95" r="83" opacity=".65" />
       <circle cx="142" cy="95" r="64" opacity=".9" />
@@ -30,22 +30,22 @@ export function DashboardOverview({profile, records, navigate}: Workspace & {nav
     {kind:'experience', title:'경험 보관함', label:'EXPERIENCES', icon:'folder', tab:'경험 보관함', unit:'개'},
     {kind:'application', title:'지원 기록', label:'APPLICATIONS', icon:'briefcase', tab:'', unit:'건'},
   ]
-  return <section className="overview-grid" aria-label="나의 커리어 요약">
-    <button className="orbit-hero" onClick={() => navigate('career', {tab:'프로필'})}>
+  return <section className="overviewGrid" aria-label="나의 커리어 요약">
+    <button className="orbitHero" onClick={() => navigate('career', {tab:'프로필'})}>
       <OrbitalField/>
-      <span className="hero-eyebrow"><span className="mini-star"/>CAREER ORBIT</span>
-      <span className="hero-label">커리어 프로필 완성도</span>
-      <b className="hero-percent">{pct}<small>%</small></b>
-      <span className="hero-meter"><i style={{width:`${pct}%`}} /></span>
-      <span className="hero-detail">{profile.roles[0] || '희망 직무 설정하기'}<Icon name="arrow" size={13}/></span>
+      <span className="heroEyebrow"><span className="miniStar"/>CAREER ORBIT</span>
+      <span className="heroLabel">커리어 프로필 완성도</span>
+      <b className="heroPercent">{pct}<small>%</small></b>
+      <span className="heroMeter"><i style={{width:`${pct}%`}} /></span>
+      <span className="heroDetail">{profile.roles[0] || '희망 직무 설정하기'}<Icon name="arrow" size={13}/></span>
     </button>
-    {cards.map(card => <button key={card.kind} className={`tile overview-stat stat-${card.kind}`}
+    {cards.map(card => <button key={card.kind} className={`tile overviewStat stat${card.kind[0].toUpperCase()}${card.kind.slice(1)}`}
       onClick={() => card.tab ? navigate('career', {tab:card.tab}) : navigate('applications')}>
-      <span className="stat-icon"><Icon name={card.icon} size={21} /></span>
-      <span className="stat-caption">{card.label}</span><span className="stat-title">{card.title}</span>
-      <span className="stat-total"><strong>{String(records.filter(r => r.kind === card.kind).length).padStart(2,'0')}</strong>
+      <span className="statIcon"><Icon name={card.icon} size={21} /></span>
+      <span className="statCaption">{card.label}</span><span className="statTitle">{card.title}</span>
+      <span className="statTotal"><strong>{String(records.filter(r => r.kind === card.kind).length).padStart(2,'0')}</strong>
         <small>{card.unit}</small></span>
-      <Icon name="upRight" className="stat-corner" size={15}/>
+      <Icon name="upRight" className="statCorner" size={15}/>
     </button>)}
   </section>
 }

@@ -50,21 +50,21 @@ function PortfolioContent({ experiences, experienceId }: Props) {
     setNotice('보관함에서 공유 링크를 삭제했어요.')
     requestAnimationFrame(() => addButton.current?.focus())
   }
-  const pending = loading ? <p className="portfolio-state" role="status">공유 링크를 불러오는 중이에요…</p>
-    : error ? <div className="portfolio-load-error"><p className="error-note" role="alert">{error}</p>
+  const pending = loading ? <p className="portfolioState" role="status">공유 링크를 불러오는 중이에요…</p>
+    : error ? <div className="portfolioLoadError"><p className="errorNote" role="alert">{error}</p>
       <button className="btn" type="button" onClick={retryList}>다시 불러오기</button></div> : null
-  if (embedded) return <section className="portfolio-embedded" aria-labelledby={id}>
+  if (embedded) return <section className="portfolioEmbedded" aria-labelledby={id}>
     <h3 id={id}><Icon name="link" size={16} /> 연결된 포트폴리오 자료</h3>
-    {pending || (links.length ? <ul className="portfolio-compact-list">{links.map(link => <li key={link.id}>
+    {pending || (links.length ? <ul className="portfolioCompactList">{links.map(link => <li key={link.id}>
       <SafeLink url={link.url}>{link.title}</SafeLink>
-    </li>)}</ul> : <p className="portfolio-state">연결된 공유 링크가 없어요.</p>)}
-    <p className="portfolio-state">링크 추가·수정은 나의 커리어의 <strong>포트폴리오 자료</strong> 탭에서 할 수 있어요.</p>
+    </li>)}</ul> : <p className="portfolioState">연결된 공유 링크가 없어요.</p>)}
+    <p className="portfolioState">링크 추가·수정은 나의 커리어의 <strong>포트폴리오 자료</strong> 탭에서 할 수 있어요.</p>
   </section>
-  return <section className="portfolio-panel" aria-labelledby={id}>
-    <header className="portfolio-header">
-      <span className="portfolio-header-icon"><Icon name="link" size={24} /></span>
-      <div className="portfolio-header-text">
-        <div className="portfolio-kicker">PORTFOLIO LIBRARY</div>
+  return <section className="portfolioPanel" aria-labelledby={id}>
+    <header className="portfolioHeader">
+      <span className="portfolioHeaderIcon"><Icon name="link" size={24} /></span>
+      <div className="portfolioHeaderText">
+        <div className="portfolioKicker">PORTFOLIO LIBRARY</div>
         <h2 id={id}>Portfolio</h2>
         <p>파일은 직접 올릴 수 없어요. 문서나 완성한 작업물의 공유 링크를 보관하고 경험에 연결해 보세요.</p>
       </div>
@@ -73,22 +73,22 @@ function PortfolioContent({ experiences, experienceId }: Props) {
       </button>
     </header>
     <div>
-      <div className="portfolio-privacy"><Icon name="shield" size={16} /><p>보관함은 본인만 볼 수 있어요. 원본 열람은 링크를 만든 서비스의 공유 설정을 따릅니다.</p></div>
-      <div role="status">{notice && <p className="success-note portfolio-notice">{notice}</p>}</div>
+      <div className="portfolioPrivacy"><Icon name="shield" size={16} /><p>보관함은 본인만 볼 수 있어요. 원본 열람은 링크를 만든 서비스의 공유 설정을 따릅니다.</p></div>
+      <div role="status">{notice && <p className="successNote portfolioNotice">{notice}</p>}</div>
     </div>
-    {pending || (links.length ? <ul className="portfolio-list" aria-label="저장된 공유 링크">{links.map(link => {
+    {pending || (links.length ? <ul className="portfolioList" aria-label="저장된 공유 링크">{links.map(link => {
       const href = safeUrl(link.url)
       const date = dateLabel(link.created_at)
       const connected = link.experienceId != null ? experienceNames.get(link.experienceId) : null
-      return <li className="portfolio-card" key={link.id}>
-        <div className="portfolio-card-top">
-          <span className="portfolio-card-icon"><Icon name="link" size={18} /></span>
-          <div className="portfolio-card-name"><h3>{link.title}</h3>{href && <p>{new URL(href).host}</p>}</div>
+      return <li className="portfolioCard" key={link.id}>
+        <div className="portfolioCardTop">
+          <span className="portfolioCardIcon"><Icon name="link" size={18} /></span>
+          <div className="portfolioCardName"><h3>{link.title}</h3>{href && <p>{new URL(href).host}</p>}</div>
         </div>
-        <p className="portfolio-card-meta"><span><Icon name="folder" size={13} />{connected || '연결된 경험 없음'}</span>
+        <p className="portfolioCardMeta"><span><Icon name="folder" size={13} />{connected || '연결된 경험 없음'}</span>
           {date && <time dateTime={link.created_at}>{date} 등록</time>}</p>
-        <div className="portfolio-card-actions">
-          <SafeLink url={link.url}>원본 열기<span className="rf-sr-only">: {link.title}</span></SafeLink>
+        <div className="portfolioCardActions">
+          <SafeLink url={link.url}>원본 열기<span className="rfSrOnly">: {link.title}</span></SafeLink>
           <button type="button" className="btn" aria-label={`${link.title} 링크 편집`} onClick={() => openEditor(link)}><Icon name="edit" size={15} /> 편집</button>
         </div>
       </li>
