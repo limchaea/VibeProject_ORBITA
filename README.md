@@ -446,6 +446,9 @@ Firebase Admin SDK와 클라이언트 SDK의 권한 적용 방식은 구분하�
 - 완료 상태 관리
 - 모바일 스와이프 삭제 확인
 - 기존 일정 데이터를 기반으로 한 통합 캘린더
+- 전체 캘린더는 날짜를 선택하면 해당 날짜의 일정을 모달 팝업으로 표시
+- 일정이 있는 날짜는 일정명 대신 종류별 작은 색상 점으로 표시
+- 짧은 PC 앱 창에서도 날짜 칸 크기를 유지하고, 일정 제목은 팝업에서 확인
 
 캘린더에는 별도 사본을 저장하지 않고 원본 일정 데이터를 사용합니다.
 
@@ -491,6 +494,25 @@ Firebase Admin SDK와 클라이언트 SDK의 권한 적용 방식은 구분하�
 - 기존 적합도 점수와 AI 분석 설명을 구분
 
 회원의 이름, 이메일, 전화번호, 주소는 AI 분석에 포함하지 않습니다.
+
+## 4-8. PWA 아이콘 및 짧은 PC 화면
+
+- 화면 내 ORBITA 로고는 `public/orbita-brand-mark.svg` 하나를 여러 크기로 재사용
+- 파비콘, iPhone 홈 화면, PWA 일반 아이콘 및 마스크용 아이콘을 용도별 파일명으로 구분
+- 홈 화면용 및 일반 PWA 아이콘의 모서리에 라운드 적용
+- 짧은 PC 앱 창에서는 Home 대시보드 간격을 줄이고 Friends 프로필 편집을 두 열로 배치
+- 작은 화면과 긴 목록은 기존 반응형 흐름과 세로 스크롤을 유지
+
+PWA 아이콘은 다음 파일을 사용합니다.
+
+| 용도 | 파일 |
+| --- | --- |
+| 앱 화면 공통 로고 | `public/orbita-brand-mark.svg` |
+| 브라우저 탭 파비콘 | `public/orbita-favicon.svg` |
+| iPhone 홈 화면 | `public/orbita-apple-touch-icon-180.png` |
+| PWA 아이콘 192px | `public/orbita-pwa-icon-192.png` |
+| PWA 아이콘 512px | `public/orbita-pwa-icon-512.png` |
+| PWA 마스크용 아이콘 | `public/orbita-pwa-icon-512-maskable.png` |
 
 ---
 
@@ -650,20 +672,26 @@ npm install
 
 ## 9-4. Environment Variables
 
-로컬 개발과 배포 환경의 환경변수는 각각 관리합니다. 실제 변수명과 필수 여부는 저장소의 `.env.example` 및 Firebase 초기화 코드가 기준입니다.
+로컬 개발과 배포 환경의 환경변수는 각각 관리합니다. 저장소에는 실제 키가 포함된 `.env.example`을 두지 않으므로 아래 변수명을 참고해 프로젝트 루트의 `.env`를 직접 만듭니다.
 
 **Local Development · `.env`**
 
-프로젝트 루트에 `.env` 파일을 생성하고 `.env.example`에 정의된 Firebase 웹 설정 및 백엔드 설정을 입력합니다.
+프로젝트 루트에 `.env` 파일을 생성하고 Firebase Console의 웹 앱 설정값과 서버 설정값을 입력합니다.
 
 ```env
 # Firebase Web Configuration
-# 실제 변수명은 .env.example 및 Firebase 초기화 코드 기준
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_APP_ID=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
 
 # FastAPI / Groq
 GROQ_API_KEY=
 GROQ_MODEL=openai/gpt-oss-120b
 FIREBASE_PROJECT_ID=
+# 선택 항목: 로컬 SQLite 파일 경로
+# ORBITA_DB_PATH=
 ```
 
 **Vercel · Frontend Environment Variables**
@@ -684,7 +712,7 @@ FIREBASE_PROJECT_ID=
 `GROQ_API_KEY`는 FastAPI 전용이며 `VITE_` 접두사를 붙이지 않습니다. Groq 키는 Vercel의 브라우저 환경변수에 등록하지 않습니다.
 
 - `.env`: 실제 로컬 환경 설정
-- `.env.example`: 환경변수 이름과 입력 안내
+- `.env.example`은 저장소에 포함하지 않습니다. 위 목록을 참고해 로컬 `.env`를 직접 만듭니다.
 - 실제 `.env` 및 비밀값은 Git에 커밋하지 않습니다.
 - API 키, 토큰, 서비스 계정 비밀 키를 README, 소스 코드, 로그에 복사하지 않습니다.
 
@@ -929,7 +957,7 @@ Render에서 FastAPI 시작 중 SQLite 데이터베이스를 `/workspace/data/ap
 
 로그인 화면에서 `Firebase 설정을 확인해 주세요. .env 파일의 프로젝트 값을 입력해 주세요.` 메시지가 표시된 경우, 로컬 `.env`와 Vercel Production 환경변수는 별개이므로 Vercel에 Firebase 웹 설정을 등록해야 합니다.
 
-- 변수명은 Firebase 초기화 코드 및 `.env.example`과 정확히 일치해야 합니다.
+- 변수명은 아래 코드 설정과 정확히 일치해야 합니다: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`, `VITE_FIREBASE_MESSAGING_SENDER_ID`.
 - Vite에서 사용하는 클라이언트 변수는 코드에 정의된 `VITE_` 접두사를 유지해야 합니다.
 - Firebase 웹 설정값은 클라이언트에 노출될 수 있으므로 비밀 키로 취급하지 않습니다.
 - 환경변수 등록 후 새 Production Deployment가 필요합니다.
@@ -966,6 +994,18 @@ Render의 `GET /api/health`는 직접 호출에서 HTTP 200 및 `{"ok": true}`�
 
 변경은 `c0416be`로 `main`에 푸시됐습니다. 실제 브라우저에서 팝업을 열어 확인하는 검증은 아직 필요합니다.
 
+## 14-12. Windows PWA 앱에 기본 문자 아이콘이 표시됨
+
+Windows 바로가기에서 ORBITA 로고 대신 회색 기본 문자 아이콘이 보일 수 있습니다. 로컬 빌드에서는 매니페스트와 HTML이 용도별 새 파일명을 참조하고, 아이콘 파일이 빌드 결과에 포함되는 것을 확인했습니다.
+
+기존에 설치한 앱은 이전 매니페스트나 아이콘을 캐시했을 수 있으므로, 최신 Vercel 배포가 완료된 뒤 기존 앱을 제거하고 다시 설치합니다. 계속 기본 아이콘이 보이면 운영 사이트의 `/manifest.webmanifest`와 매니페스트에 기재된 각 이미지 URL이 정상 응답하는지 확인합니다. **운영 사이트에서의 아이콘 갱신은 아직 검증되지 않았습니다.**
+
+## 14-13. 짧은 PC 앱 창에서 세로 콘텐츠가 화면 아래로 넘어감
+
+높이가 낮은 데스크톱 앱 창에서 Home 대시보드, Friends 공개 프로필, Calendar가 아래로 길게 이어지던 문제를 보완했습니다. `src/styles/viewport-fit.css`에서 창 높이에 따라 간격과 입력 폼 배치를 조정하고, 캘린더 날짜 칸은 큰 크기를 유지하면서 짧은 높이에 맞춰 반응형으로 조정합니다. 데이터가 많아 화면에 한 번에 들어오지 않을 때는 세로 스크롤로 볼 수 있습니다.
+
+CSS와 TypeScript 변경 후 `npm run build`가 통과했습니다. **실제 설치 앱에서의 최종 시각 확인은 남아 있습니다.**
+
 ---
 
 # 15. Next Steps
@@ -981,6 +1021,8 @@ Render의 `GET /api/health`는 직접 호출에서 HTTP 200 및 `{"ok": true}`�
 5. 모바일 JobKorea 앱 링크와 일반 공고 URL 각각 한 건으로 Vercel → Render → 공고 파싱 → 프런트엔드 반영 전체 흐름을 확인합니다.
 6. 실제 로그인 계정으로 FastAPI → Firebase ID Token 검증 → 회원 자료 조회 → Groq 분석 → Firestore 저장·재조회 → 프런트엔드 표시까지 검증합니다.
 7. 포트폴리오 파일·이미지 업로드는 별도 후속 작업으로 설계합니다. 저장소·파일 크기·권한 정책이 정해지기 전에는 구현된 것으로 간주하지 않습니다.
+8. 최신 PWA 아이콘과 짧은 PC 화면 레이아웃을 Vercel 배포 후 Windows 설치 앱에서 확인합니다.
+9. PC와 모바일에서 캘린더 날짜 표시, 일정 팝업, 스크롤 동작을 시각적으로 확인합니다.
 
 ---
 
@@ -1002,6 +1044,9 @@ Render의 `GET /api/health`는 직접 호출에서 HTTP 200 및 `{"ok": true}`�
 | JobKorea 모바일 앱 전달 링크 정규화 코드 | `9c47f65` main 푸시 완료 · 운영 전체 흐름 미검증 |
 | 모바일 팝업 반응형 CSS | `9cce9c8` main 푸시 완료 · 실기기 시각 확인 미검증 |
 | 경험 추가 팝업 프로젝트 정보 기본 선택 | `c0416be` main 푸시 완료 · 브라우저 확인 미검증 |
+| PWA 아이콘 파일명 및 참조 경로 정리 | `a81dfda` main 푸시 완료 · `npm run build` 통과 |
+| PWA 앱 아이콘 모서리 라운드 | `2e74bcf` main 푸시 완료 · Windows 설치 앱 반영은 미검증 |
+| 짧은 PC 화면 반응형 및 Calendar 일정 팝업/표시 | `89b9431` main 푸시 완료 · `npm run build` 통과 · 실기기 시각 확인 미검증 |
 | Groq 직접 API 호출 | 이전 최소 요청에서 실제 응답 확인 |
 | 전체 Groq 분석 및 Firestore 저장 흐름 | 미검증 |
 
