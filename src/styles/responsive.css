@@ -87,10 +87,21 @@
     max-width: 100%;
     text-align: left;
   }
+  @supports (-webkit-touch-callout: none) {
+    input[type='date'],
+    input[type='time'],
+    input[type='datetime-local'],
+    .orbitCompose input[type='date'],
+    .orbitCompose input[type='time'],
+    .orbitCompose input[type='datetime-local'] {
+      padding-inline: 0;
+    }
+  }
   input[type='date']::-webkit-date-and-time-value,
   input[type='time']::-webkit-date-and-time-value,
   input[type='datetime-local']::-webkit-date-and-time-value {
     min-width: 0;
+    padding-inline: 11px;
     text-align: left;
   }
   .modalBackdrop {
