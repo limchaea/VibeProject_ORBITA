@@ -1,7 +1,7 @@
 import {
   collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, runTransaction,
   serverTimestamp, setDoc, Timestamp, where, writeBatch, type Firestore,
-} from 'firebase/firestore'
+} from 'firebase/firestore/lite'
 
 export type OrbitProfile = { uid: string; nickname: string; bio: string; roles: string[]; interests: string[]; goal: string; friendCode: string }
 export type FriendRequest = { id: string; fromUid: string; fromName: string; toUid: string; toName: string; status: 'pending'|'accepted'|'declined'; createdAt?: unknown }

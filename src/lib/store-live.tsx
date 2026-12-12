@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { WorkspaceContext } from './store'
 import {
   createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail,
   signInWithEmailAndPassword, signOut, updateProfile as updateAuthProfile,
@@ -7,7 +9,7 @@ import {
 import {
   collection, deleteDoc, doc, getDoc, getDocs, query, runTransaction,
   serverTimestamp, setDoc, Timestamp, where,
-} from 'firebase/firestore'
+} from 'firebase/firestore/lite'
 import { firebaseAuth, firestore, requireFirebase } from './firebase'
 import { deleteRecord, getWorkspace, listRecords, saveProfile, saveRecord, toIso } from './firebase-data'
 import { readPosting } from './posting-client'
@@ -386,6 +388,11 @@ export function useWorkspace() {
     await saveProfile(firestore, current.uid, patch); await reload()
   }
   return { workspace, reload, save, remove, updateProfile, error, setError }
+}
+
+export function RuntimeWorkspaceProvider({ children }: { children: ReactNode }) {
+  const value = useWorkspace()
+  return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>
 }
 
 export { demoListeners }

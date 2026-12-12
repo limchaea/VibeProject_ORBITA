@@ -2,7 +2,7 @@ import {
   collection, deleteDoc, doc, getDoc, getDocs, orderBy, query,
   runTransaction, serverTimestamp, setDoc, Timestamp, where, writeBatch,
   type Firestore, type Timestamp as FirestoreTimestamp,
-} from 'firebase/firestore'
+} from 'firebase/firestore/lite'
 import type { FitSource, Profile, RecordInput, RecordItem, Workspace } from './types'
 
 const EMPTY_PROFILE: Profile = {
