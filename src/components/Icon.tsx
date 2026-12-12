@@ -1,4 +1,4 @@
-import { CSSProperties, useId } from 'react'
+import { CSSProperties } from 'react'
 import { APP_NAME } from '../lib/brand'
 const shapes: Record<string, React.ReactNode> = {
  note:<><path d="M5 3.5h14a1 1 0 0 1 1 1V15l-5 5H5a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1ZM20 15h-5v5M8 8h8M8 12h5"/></>,
@@ -49,22 +49,7 @@ export function Icon({name,size=18,style,className=''}:{name:string;size?:number
  {shapes[aliases[name] || name] || shapes.layers}</svg>
 }
 export function OrbitMark({size=60}:{size?:number}) {
-  const id = useId()
-  const paint = `url(#${id})`
-  return <svg width={size} height={size} viewBox="0 0 80 80" fill="none" aria-hidden="true" focusable="false">
-    <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
-      <stop stopColor="var(--chart-2)"/><stop offset="1" stopColor="var(--color-accent)"/>
-    </linearGradient></defs>
-    <g stroke={paint} strokeWidth="1.5">
-      <circle cx="40" cy="40" r="33.5" strokeDasharray="176 4 23 8" transform="rotate(13 40 40)"/>
-      <circle cx="40" cy="40" r="25"/>
-      <circle cx="40" cy="40" r="17.5" strokeDasharray="98 12" transform="rotate(-91 40 40)"/>
-    </g>
-    <g fill={paint}><circle cx="65.7" cy="18.5" r="4.1"/><circle cx="7.2" cy="33.2" r="2.9"/>
-      <circle cx="64.8" cy="62.6" r="3.7"/>
-      <path d="M40 27c2 10 3 11 13 13-10 2-11 3-13 13-2-10-3-11-13-13 10-2 11-3 13-13Z"/>
-    </g>
-  </svg>
+  return <img src={`${import.meta.env.BASE_URL}orbita-brand-mark.svg`} width={size} height={size} alt="" aria-hidden="true" />
 }
 export function Brand() {
   return <div className="brand"><OrbitMark/><span>{APP_NAME}</span></div>

@@ -3,7 +3,7 @@
 .sidebar { inset: 0 auto 0 0; width: var(--sidebar-w); border-radius: 0; }
 .brandHome { align-self: stretch; text-align: center; margin: 27px 4px 30px; }
 .brandHome .brand { flex-direction: column; gap: 9px; }
-.brandHome .brand svg { width: 64px; height: 64px; }
+.brandHome .brand img { width: 64px; height: 64px; }
 .brandHome .brand span { font-size: 24px; font-weight: 500; letter-spacing: 2.2px; }
 .brandHome>span { margin-top: 7px; text-transform: uppercase; letter-spacing: 1.75px; font-size: 7px; }
 .sideNav { padding-inline: 14px; }
@@ -52,7 +52,7 @@
 @media (max-height:940px) and (min-width:801px) {
   .brandHome { margin: 18px 4px 24px; }
   .brandHome .brand { gap: 5px; }
-  .brandHome .brand svg { width: 48px; height: 48px; }
+  .brandHome .brand img { width: 48px; height: 48px; }
   .brandHome .brand span { font-size: 23px; letter-spacing: 3px; }
   .navCaption { margin-bottom: 6px; }
   .navGroup+.navGroup { margin-top: 17px; }

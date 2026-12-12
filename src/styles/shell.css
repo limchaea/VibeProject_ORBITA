@@ -13,7 +13,7 @@
   --brand-leg: color-mix(in srgb, var(--chart-1) 75%, var(--color-accent));
   color: var(--tile-dark-fg);
 }
-.brandHome .brand svg { width: 31px; height: 31px; }
+.brandHome .brand img { width: 31px; height: 31px; }
 .brandHome>span { display: block; font-size: 9px; color: color-mix(in srgb,var(--tile-dark-fg) 72%,var(--tile-dark)); margin-top: 9px; letter-spacing: -.12px; }
 .sideNav { overflow-y: auto; padding: 0 13px 16px; scrollbar-width: none; -ms-overflow-style: none; }
 .sideNav::-webkit-scrollbar { display: none; width: 0; height: 0; }
